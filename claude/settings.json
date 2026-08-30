@@ -1,0 +1,4 @@
+{
+  "apiKeyHelper": "direnv allow . & echo $CLAUDE_KEY",
+  "theme": "dark-daltonized"
+}
