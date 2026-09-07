@@ -1,0 +1,4 @@
+[user]
+    email = mstdam@gmail.com
+[core]
+    sshCommand = ssh -F /dev/null -i ~/.ssh/id_ed25519_personal -o IdentitiesOnly=yes

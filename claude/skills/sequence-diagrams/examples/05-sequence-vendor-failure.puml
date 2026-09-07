@@ -1,0 +1,41 @@
+@startuml commission-quote-seq-vendor-failure
+!include <C4/C4_Sequence>
+!include _style.puml
+SHOW_ELEMENT_DESCRIPTIONS(false)
+title Sequence diagram — Commission Quote App: vendor failure and timeout
+
+Person(staff, "Lending Staff")
+Container(web, "Quote Web App", "React")
+Component(controller, "Quote Controller", "Express")
+Component(vendorClient, "Vendor Client", "fetch")
+Component(errorMapper, "Error Mapper", "TypeScript")
+System_Ext(vendorApi, "Vendor Commission API")
+
+staff -> web : Submits valid loan details
+activate web
+web -> controller : POST /api/quotes
+activate controller
+controller -> vendorClient : Request a commission quote
+activate vendorClient
+
+alt Vendor returns 500
+  vendorClient -> vendorApi : POST /commission-quotes with the api-key header
+  vendorApi --> vendorClient : 500 simulated vendor failure
+  vendorClient -> vendorApi : Retry once
+  vendorApi --> vendorClient : 500 simulated vendor failure
+  vendorClient --> controller : VendorUnavailableError
+else No response within 3 seconds
+  vendorClient -> vendorApi : POST /commission-quotes with the api-key header
+  vendorClient --> controller : VendorTimeoutError
+end
+
+deactivate vendorClient
+controller -> errorMapper : Map the failure to a response
+activate errorMapper
+errorMapper --> controller : 502 QUOTE_UNAVAILABLE, retryable
+deactivate errorMapper
+controller --> web : 502 QUOTE_UNAVAILABLE
+deactivate controller
+web --> staff : Shows "unavailable, please try again"
+deactivate web
+@enduml

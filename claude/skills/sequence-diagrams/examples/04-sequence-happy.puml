@@ -1,0 +1,36 @@
+@startuml commission-quote-seq-quote-generated
+!include <C4/C4_Sequence>
+!include _style.puml
+SHOW_ELEMENT_DESCRIPTIONS(false)
+title Sequence diagram — Commission Quote App: quote generated successfully
+
+' --- participants, in first-involved order ---
+Person(staff, "Lending Staff")
+Container(web, "Quote Web App", "React")
+Component(controller, "Quote Controller", "Express")
+Component(validator, "Quote Validator", "zod")
+Component(vendorClient, "Vendor Client", "fetch")
+System_Ext(vendorApi, "Vendor Commission API")
+
+' --- the scenario ---
+staff -> web : Submits loanAmount, loanTermInMonths, riskBand
+activate web
+web -> controller : POST /api/quotes
+activate controller
+controller -> validator : Validate the loan details
+activate validator
+validator --> controller : Details are valid
+deactivate validator
+controller -> vendorClient : Request a commission quote
+activate vendorClient
+vendorClient -> vendorApi : POST /commission-quotes with the api-key header
+activate vendorApi
+vendorApi --> vendorClient : 200 quoteId, commissionRate, totalCommission
+deactivate vendorApi
+vendorClient --> controller : Quote
+deactivate vendorClient
+controller --> web : 200 quoteId, commissionRate, totalCommission
+deactivate controller
+web --> staff : Shows the quote and clears the loading state
+deactivate web
+@enduml

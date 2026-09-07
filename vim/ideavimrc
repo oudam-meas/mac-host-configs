@@ -1,0 +1,243 @@
+command! Reloadvimrc action IdeaVim.ReloadVimRc.reload
+
+
+command! Restart action RestartIde
+let mapleader = ","
+" edit ideavim config
+nnoremap <leader>vr :source ~/.ideavimrc<CR>
+
+
+nnoremap space> :noh<cr>
+
+
+" handy actions
+nnoremap <space> :noh<cr>
+nnoremap <leader>c <Action>(CopyContentRootPath)
+nmap <leader>l <Action>(JumpToLastChange)
+nmap <c-l> <Action>(JumpToLastChange)
+
+
+" Folding commands
+nnoremap zc <Action>(CollapseRegion)
+nnoremap zo <Action>(ExpandRegion)
+nnoremap zC <Action>(CollapseAllRegions)
+nnoremap zO <Action>(ExpandAllRegions)
+
+
+" Plugins ---------------------------------------------
+set commentary
+set vim-paragraph-motion
+
+
+set ReplaceWithRegister
+nmap r <Plug>ReplaceWithRegisterOperator
+xmap r <Plug>ReplaceWithRegisterVisual
+
+
+" Additional text objects indentaion: ai, ii, aI
+set textobj-indent
+
+
+" Additional text objects: ae, ie
+set textobj-entire
+
+
+set argtextobj
+let g:argtextobj_pairs="(:),{:},[:]"
+
+
+" Tips: text objects
+" iw - inner word without space
+" aw - around word with space
+" is - in sentence
+" as - around sentence
+" ip - inner paragraph
+" ap - around paragraph
+" i{ - inner { , excluded
+" a{ = around {, included
+
+
+set surround
+" need more exercises
+" Tips:
+" ys<i/a><text-object><pair objects>
+" example: ysiw" - surround inner word with"
+" example: ysis" - surround inner sentence with"
+" example: ysai" - surround inner indentation with"
+"ysiw<surround-char>, cs<old-surround><new-surround>, missing yss<surround>
+
+
+set highlightedyank
+let g:highlightedyank_highlight_color = "rgba(160, 160, 160, 125)"
+let g:highlightedyank_highlight_duration = "200"
+
+
+set easymotion " Doc: https://github.com/AlexPl292/IdeaVim-EasyMotion#supported-commands
+map <leader><leader> <Plug>(easymotion-prefix)
+let g:EasyMotion_override_acejump = 0
+" Tip:
+" <ll>f{char}    |  <Plug>(easymotion-f) |  mapped to fn -> search up and down
+" <ll>F{char}    |  <Plug>(easymoton-F) |  mapped to Fn -> Search backward
+" <ll>t{char}    |  <Plug>(easymotion-t) |  mapped to tn
+" <ll>T{char}    |  <Plug>(easymoton-T) |  mapped to Tn
+" NOTE: when jump use lower case regardless - https://github.com/AlexPl292/IdeaVim-EasyMotion/issues/86
+" <ll>w          |  <Plug>(easymotion-w) |
+" <ll>W          |  <Plug>(easymotion-W) |
+" <ll>b          |  <Plug>(easymotion-b) |
+" <ll>B          |  <Plug>(easymotion-B) |
+" <ll>e          |  <Plug>(easymotion-e) |
+" <ll>E          |  <Plug>(easymotion-E) |
+" <ll>ge         |  <Plug>(easymotion-ge |
+" <ll>gE         |  <Plug>(easymotion-gE |
+" <ll>j          |  <Plug>(easymotion-j) |
+" <ll>k          |  <Plug>(easymotion-k) |
+" <ll>n          |  <Plug>(easymotion-n) |
+" <ll>N          |  <Plug>(easymotion-N) |
+" <ll>s          |  <Plug>(easymotion-s) |  mapped to sn
+
+
+" NERDTree
+set NERDTree   " Doc: https://github.com/JetBrains/ideavim/wiki/NERDTree-support
+nnoremap EE :NERDTreeFind<CR>
+nnoremap \|\| :NERDTreeToggle<CR>
+
+
+set multiple-cursors
+map <C-n> <Plug>NextWholeOccurrence
+
+
+""" Config   -------------------------------
+set incsearch   " Search: Find as you type search
+set hlsearch    " Search: Highlight search terms
+set ignorecase  " Search: Case-insensitive searching.
+set smartcase   " Search: But case-sensitive if expression contains a capital letter.
+set showmode    " Always show current mode
+set so=5
+set scroll
+
+
+""" Idea specific settings ------------------
+set ideajoin
+set ideastatusicon=gray
+
+
+""" Mappings --------------------------------
+" Windows: Mappings for Windows Navigation --------------------------------
+nmap <c-j> <c-w>j
+nmap <c-k> <c-w>k
+nmap <c-h> <c-w>h
+nmap <c-l> <c-w>l
+
+
+" Windows: IDE windows-------------------------------
+" map <leader>tw <Action>(HideAllWindows)
+map <leader>z <Action>(ActiveToolwindowGroup)
+
+
+" Indentation -------------------------------
+vmap <tab> >gv
+vmap <s-tab> <gv
+
+
+" Tips - navigate in code
+map <leader>gd <Action>(GotoDeclaration)
+" vmap <leader>gd find usage/goto definition
+
+
+""" Mapping With Actions --------------------------------
+" Run Test
+map <leader>tc <Action>(RunClass)
+map <leader>ta gg<Action>(RunClass)
+map <leader>tf <Action>(RerunFailedTests)
+map <leader>tt <Action>(RiderUnitTestRunTreeSplitAction)
+map <leader>te <Action>(RiderUnitTestFocusExplorerAction)
+map <leader>T <Action>(RiderUnitTestRunContextAction)
+
+
+" Navigation
+" map <c-p> <Action>(FindInPath)
+map <S-Space> <Action>(GotoNextError)
+map <leader>ff <Action>(FindUsages)
+" vmap <leader>gs <Action>(GotoSymbol)
+
+
+
+
+
+
+" Debugging/Running
+map <leader>d <Action>(Debug)
+map <leader>dc <Action>(DebugClass)
+map <leader>r <Action>(RunClass)
+map <leader>b <Action>(ToggleLineBreakpoint)
+map <leader>cc <Action>(Stop)
+map <leader>z <Action>(ToggleDistractionFreeMode)
+map <leader>R <Action>(Rerun)
+
+
+" Navigating
+"" Go to implementation
+map <leader>gi <Action>(ReSharperGotoImplementation)
+map <leader>gd <Action>(GotoDeclaration)
+
+
+" Refactoring
+map <leader>rn <Action>(RenameElement)
+map <leader>= <Action>(ReformatCode)
+map <leader>fl V<Action>(ReformatCode)
+
+
+" Git
+map <leader>ga <Action>(Annotate)
+map <leader>gc <Action>(Git.ResolveConflicts)
+map <leader>gb <Action>(GitToolBox.ShowInlineBlame)
+map <leader>gH <Action>(Vcs.ShowTabbedFileHistory)
+xmap <leader>gh <Action>(Vcs.ShowHistoryForBlock)
+
+
+map <leader>D <Action>(SmartSearchAction)
+
+
+map <leader>B <Action>(BuildWholeSolutionAction)
+
+
+""" Helpers
+map <leader>cp <Action>(CopyContentRootPath)
+map S :%s//g<Left><Left>
+"" Source your .vimrc
+"source ~/.vimrc
+
+
+"" -- Suggested options --
+" Show a few lines of context around the cursor. Note that this makes the
+" text scroll if you mouse-click near the start or end of the window.
+set scrolloff=5
+
+
+" Do incremental searching.
+set incsearch
+
+
+" Don't use Ex mode, use Q for formatting.
+map Q gq
+
+
+
+
+"" -- Map IDE actions to IdeaVim -- https://jb.gg/abva4t
+"" Map \r to the Reformat Code action
+"map \r <Action>(ReformatCode)
+
+
+"" Map <leader>d to start debug
+"map <leader>d <Action>(Debug)
+
+
+"" Map \b to toggle the breakpoint on the current line
+"map \b <Action>(ToggleLineBreakpoint)
+
+
+
+
+" Find more examples here: https://jb.gg/share-ideavimrc
+

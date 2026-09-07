@@ -1,0 +1,17 @@
+@startuml commission-quote-context
+' Level 1 - System Context. Scope: the Commission Quote App.
+!pragma layout smetana
+!include <C4/C4_Context>
+!include _style.puml
+LAYOUT_LEFT_RIGHT()
+title System Context diagram — Commission Quote App
+
+Person(staff, "Lending Staff", "Generates commission quotes")
+System(quoteApp, "Commission Quote App", "Captures loan details, shows the quote")
+System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
+
+Rel(staff, quoteApp, "Enters loan details", "HTTPS")
+Rel(quoteApp, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
+
+SHOW_LEGEND()
+@enduml

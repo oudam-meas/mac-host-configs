@@ -1,0 +1,10 @@
+' House style for every diagram in this folder.
+' Include it AFTER the C4 include, because it calls C4 macros.
+'
+' The page is light grey and the boundary card is white. On a white page a white
+' boundary is invisible, which is the most common readability complaint.
+
+skinparam backgroundColor #EEF1F5
+skinparam shadowing false
+
+UpdateBoundaryStyle($bgColor="#FFFFFF", $borderColor="#7A869A", $fontColor="#42526E")

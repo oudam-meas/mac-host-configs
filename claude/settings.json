@@ -1,4 +1,6 @@
 {
-  "apiKeyHelper": "direnv allow . & echo $CLAUDE_KEY",
-  "theme": "dark-daltonized"
+  "model": "opus[1m]",
+  "skipWorkflowUsageWarning": true,
+  "theme": "dark-daltonized",
+  "agentPushNotifEnabled": true
 }

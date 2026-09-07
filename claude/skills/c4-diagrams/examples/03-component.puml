@@ -1,0 +1,26 @@
+@startuml commission-quote-component-api
+!pragma layout smetana
+!include <C4/C4_Component>
+!include _style.puml
+LAYOUT_LEFT_RIGHT()
+title Component diagram — Quote BFF API
+
+Container(web, "Quote Web App", "React", "Loan form and quote display")
+
+Container_Boundary(api, "Quote BFF API") {
+  Component(controller, "Quote Controller", "Express", "Handles POST /api/quotes")
+  Component(validator, "Quote Validator", "zod", "Rejects invalid loan details")
+  Component(vendorClient, "Vendor Client", "fetch", "Calls the vendor, times out, retries once")
+  Component(errorMapper, "Error Mapper", "TypeScript", "Turns failures into safe responses")
+}
+
+System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
+
+Rel(web, controller, "POST /api/quotes", "JSON/HTTPS")
+Rel(controller, validator, "Checks loan details")
+Rel(controller, vendorClient, "Asks for a quote")
+Rel(controller, errorMapper, "Converts caught failures")
+Rel(vendorClient, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
+
+SHOW_LEGEND()
+@enduml

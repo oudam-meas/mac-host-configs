@@ -1,0 +1,27 @@
+@startuml commission-quote-container
+' Level 2 - Container. Scope: the Commission Quote App.
+!pragma layout smetana
+!include <C4/C4_Container>
+!include _style.puml
+LAYOUT_LEFT_RIGHT()
+title Container diagram — Commission Quote App
+
+' --- people (left edge) ---
+Person(staff, "Lending Staff", "Generates commission quotes")
+
+' --- the system in scope ---
+System_Boundary(quoteApp, "Commission Quote App") {
+  Container(web, "Quote Web App", "React", "Loan form and quote display")
+  Container(api, "Quote BFF API", "Node.js", "Validates input, holds the api-key")
+}
+
+' --- external systems (right edge) ---
+System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
+
+' --- relationships, in flow order ---
+Rel(staff, web, "Submits loan details", "HTTPS")
+Rel(web, api, "POST /api/quotes", "JSON/HTTPS")
+Rel(api, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
+
+SHOW_LEGEND()
+@enduml

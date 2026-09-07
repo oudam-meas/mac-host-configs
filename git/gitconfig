@@ -1,0 +1,135 @@
+[user]
+  name = Oudam Meas
+	email = mstdam@gmail.com
+
+[includeIf "gitdir:~/Thoughtworks/"]
+  path = ~/.gitconfig-work
+[includeIf "gitdir:~/Desktop/Projects/Work/"]
+  path = ~/.gitconfig-work
+
+[includeIf "gitdir:~/Personal/"]
+  path = ~/.gitconfig-personal
+
+[includeIf "gitdir:~/Desktop/Projects/Personal/"]
+  path = ~/Desktop/Projects/Personal/.gitconfig
+
+[includeIf "gitdir:~/Desktop/Projects/Work/Qantas/"]
+  path = ~/Desktop/Projects/Work/Qantas/.gitconfig
+
+[color]
+  status = auto
+  branch = auto
+  interactive = auto
+  ui = true
+  pager = true
+
+[color "status"]
+  added = yellow
+  changed = red
+  untracked = magenta
+
+[color "branch"]
+  remote = yellow
+
+[alias]
+  ;git add
+  a = add
+  aa = add --all
+  ap = add --patch
+  au = add --update
+  ;git branch
+  b = branch
+  bm = branch --merged
+  bnm = branch --no-merged
+  bed = branch --edit-description
+  bsd = branch --show-description
+  ;git commit
+  wip = !git add -A && git commit -m "WIP"
+  amend = commit --amend
+  amendf = commit --amend --no-edit
+  ;git commit:
+
+  c = commit
+  ca = commit --amend
+  cam = commit --amend --message
+  cane = commit --amend --no-edit
+  ci = commit
+  cm = commit --message
+  ; aamend = commit -a --amend
+  ; aamendf = commit -a --amend --no-edit
+  ;git checkout:
+
+  ;git checkout
+  co = checkout
+  cog = checkout --guess
+  cong = checkout --no-guess
+  cob = checkout -b
+
+  o = browse --
+
+  ;git diff
+  d = diff
+  dd = diff --check --dirstat --find-copies --find-renames --histogram --color
+  dc = diff --cached
+  ds = diff --staged
+  dwd = diff --word-diff
+
+  ; git pull
+  f = fetch
+  pr = pull --rebase
+  update = pull --rebase --prune
+  ; git status
+  s = status
+  st = status
+  ss = status --short
+  ssb = status --short --branch
+
+  undo = reset HEAD~1 --mixed
+  sh = !git show | tig
+  l = log --graph --decorate --pretty=oneline --abbrev-commit --date=relative --color -n 25
+  ll = log --oneline --graph --abbrev-commit -25
+  adog = log --all --decorate --oneline --graph
+  patch = !git --no-pager diff --no-color
+  switch2personal = !git config --global user.email "mstdam@gmail.com"
+  switch2work = !git config --global user.email "outdam.meas@thoughtworks.com"
+  switch2work2 = !git config --global user.email "oudam.meas@thoughtworks.com"
+  showname = "!git show --name-only -r"
+
+[filter "lfs"]
+  clean = git-lfs clean -- %f
+  smudge = git-lfs smudge -- %f
+  process = git-lfs filter-process
+  required = true
+
+[core]
+  excludesfile = ~/.gitignore_global
+  pager = diff-so-fancy | less --tabs=4 -RFXS
+
+[pull]
+  rebase = true
+[rebase]
+  autostash = true
+[interactive]
+  diffFilter = diff-so-fancy --patch
+[color "diff-highlight"]
+  oldNormal = red
+  oldHighlight = red 52
+  newNormal = green
+  newHighlight = green 22
+[color "diff"]
+  meta = 11
+  frag = magenta bold
+  func = 146 bold
+  commit = yellow bold
+  old = red
+  new = green
+  whitespace = red reverse
+[diff-so-fancy]
+  markEmptyLines = false
+  stripLeadingSymbols = false
+  rulerWidth = 1024
+  changeHunkIndicators = false
+[init]
+  defaultBranch = main
+[oh-my-zsh]
+  hide-status = 1

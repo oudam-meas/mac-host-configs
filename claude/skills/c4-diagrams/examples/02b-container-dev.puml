@@ -1,0 +1,19 @@
+@startuml commission-quote-container-dev
+!pragma layout smetana
+!include <C4/C4_Container>
+!include _style.puml
+LAYOUT_LEFT_RIGHT()
+title Container diagram — Commission Quote App, development environment
+
+AddElementTag("test double", $bgColor="#f2f2f2", $fontColor="#3d3d3d", $borderColor="#8a8a8a", $borderStyle="dashed", $legendText="test double (development only)")
+
+System_Boundary(quoteApp, "Commission Quote App") {
+  Container(api, "Quote BFF API", "Node.js", "Validates input, holds the api-key")
+}
+
+System_Ext(mockApi, "Mock Vendor API", "Replaces the vendor, fails randomly", $tags="test double")
+
+Rel(api, mockApi, "Requests a quote", "JSON/HTTPS, api-key")
+
+SHOW_LEGEND()
+@enduml
