@@ -49,6 +49,19 @@ link() {
   echo "linked   $dest"
 }
 
+missing=0
+for entry in "${LINKS[@]}"; do
+  src="$REPO/${entry%%:*}"
+  if [ ! -e "$src" ]; then
+    echo "missing source: $src" >&2
+    missing=1
+  fi
+done
+if [ "$missing" -ne 0 ]; then
+  echo "Nothing was linked." >&2
+  exit 1
+fi
+
 for entry in "${LINKS[@]}"; do
   link "${entry%%:*}" "${entry##*:}"
 done
