@@ -153,3 +153,4 @@ terraform.tfstate.backup
 .ignore-*
 
 **/.claude/settings.local.json
+.env
