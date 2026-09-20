@@ -25,7 +25,7 @@ config silently stopped matching the machine.
 
 | Thing | How |
 |---|---|
-| 73 formulae, 13 casks, 6 taps | `brew bundle` from `Brewfile` |
+| 76 formulae, 13 casks, 6 taps | `brew bundle` from `Brewfile` |
 | oh-my-zsh | curl installer |
 | powerlevel10k | git clone into `~/.oh-my-zsh/custom/themes` |
 | zsh-autosuggestions, zsh-syntax-highlighting | git clone into `~/.oh-my-zsh/custom/plugins` |
@@ -54,8 +54,11 @@ brew bundle dump --force --file=~/host-configs/Brewfile
 | `git/gitconfig-work` | `~/.gitconfig-work` |
 | `git/gitignore_global` | `~/.gitignore_global` |
 | `vim/init.vim` | `~/.vimrc` |
+| `vim/nvim-init.lua` | `~/.config/nvim/init.lua` |
 | `vim/ideavimrc` | `~/.ideavimrc` |
 | `tmux/tmux.conf` | `~/.tmux.conf` |
+| `vscode/settings.json` | `~/Library/Application Support/Code/User/settings.json` |
+| `vscode/keybindings.json` | `~/Library/Application Support/Code/User/keybindings.json` |
 | `asdf/asdfrc` | `~/.asdfrc` |
 | `asdf/tool-versions` | `~/.tool-versions` |
 | `claude/settings.json` | `~/.claude/settings.json` |
@@ -66,6 +69,63 @@ brew bundle dump --force --file=~/host-configs/Brewfile
 | `claude/skills/` | `~/.claude/skills` |
 
 Because these are symlinks, editing the live file edits the repo.
+
+VSCode extensions are not tracked separately — the `vscode "..."` lines
+in `Brewfile` install them via `brew bundle`, so `bootstrap.sh` covers
+it.
+
+## Vim, Neovim, IdeaVim, VSCode
+
+`vim/init.vim` (plain vim, `~/.vimrc`) and `vim/nvim-init.lua` (Neovim,
+`~/.config/nvim/init.lua`) share one source: the Neovim config's first
+line is `source ~/.vimrc`, so leader key, window nav, and options live
+in one place. Real sharing is possible here because both read
+vimscript.
+
+VSCode shares that same file too, through the **vscode-neovim**
+extension (`asvetliakov.vscode-neovim` in the Brewfile) — it runs a
+real headless Neovim process as VSCode's editing engine, reading
+`~/.config/nvim/init.lua` like any other Neovim install, instead of
+reimplementing Vim in JavaScript the way VSCodeVim does. UI-only
+plugins (nvim-tree, telescope, lualine, treesitter highlighting) are
+disabled inside VSCode with `cond = not vim.g.vscode`, since VSCode
+already owns the file tree, fuzzy search, and highlighting.
+
+IdeaVim can't share that file — it's JetBrains' vimscript-plus-actions
+dialect, not read by real Neovim. Its baseline (leader, Ctrl-hjkl
+window nav, search-clear) is kept in sync with `vim/init.vim` by hand
+instead.
+
+Neovim's plugins (nvim-tree, telescope, treesitter, lualine, managed
+by lazy.nvim) install themselves on first launch — no bootstrap.sh
+step needed. Requires Neovim 0.12+ (`vim.list`, used by
+nvim-treesitter's `main` branch) and `tree-sitter-cli` / `ripgrep` /
+`fd` from the Brewfile.
+
+vscode-neovim's own defaults stop at the editor's edges — pane
+navigation into the Explorer/terminal, undo/redo, folding, and cursor
+movement across closed folds all needed extra mappings in
+`vim/nvim-init.lua` to route through VSCode's own commands instead of
+Neovim's. See the `vscode-neovim` Claude skill
+(`claude/skills/vscode-neovim/SKILL.md`) for what's fixed and why.
+
+After `install.sh` runs, reload VSCode ("Developer: Reload Window") so
+the extension picks up the settings and config.
+
+`install.sh` also sets `ApplePressAndHoldEnabled -bool false` for
+`com.microsoft.VSCode` — without it, macOS shows the accent picker
+instead of repeating held h/j/k/l, which breaks Neovim movement.
+
+## iTerm2
+
+iTerm2 has no single settings file to symlink, so `install.sh` points
+it at the whole `iterm/` folder instead (`PrefsCustomFolder`,
+`LoadPrefsFromCustomFolder`). It reads
+`iterm/com.googlecode.iterm2.plist` from there on launch.
+
+To also write back to that file automatically, check "Save changes to
+folder when iTerm2 quits" once in Preferences > General > Preferences.
+That's a GUI-only setting; `install.sh` can't set it for you.
 
 ## Secrets stay out
 

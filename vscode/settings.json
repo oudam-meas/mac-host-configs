@@ -1,0 +1,44 @@
+{
+    "editor.fontFamily": "'CaskaydiaCove Nerd Font Propo', 'FiraCode Nerd Font Mono'",
+    "editor.fontSize": 15,
+    "files.autoSave": "afterDelay",
+    "dotnet-test-explorer.autoExpandTree": true,
+    "[csharp]": {
+        "editor.defaultFormatter": "ms-dotnettools.csharp",
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4,
+    },
+    "editor.formatOnPaste": true,
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.fontWeight": "normal",
+    "[dockercompose]": {
+        "editor.defaultFormatter": "ms-azuretools.vscode-docker"
+    },
+    "security.workspace.trust.untrustedFiles": "open",
+    "[gitconfig]": {
+        "editor.defaultFormatter": "yy0931.gitconfig-lsp"
+    },
+    "workbench.colorTheme": "GitHub Dark Default",
+    "editor.cursorSurroundingLines": 8,
+    "editor.cursorBlinking": "smooth",
+    "vscode-neovim.neovimExecutablePaths.darwin": "/opt/homebrew/bin/nvim",
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "workbench.editorAssociations": {
+        "*.copilotmd": "vscode.markdown.preview.editor",
+        "*.mm": "default"
+    },
+    "workbench.secondarySideBar.defaultVisibility": "visible",
+    "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
+    "claudeCode.preferredLocation": "panel",
+    "window.zoomLevel": 1.5,
+    "claudeCode.useTerminal": true,
+    "workbench.iconTheme": "material-icon-theme",
+    "workbench.fontAliasing": "auto",
+    "git.blame.editorDecoration.enabled": true,
+    "git.blame.statusBarItem.enabled": true,
+    "workbench.browser.openLocalhostLinks": false,
+    "extensions.experimental.affinity": {
+        "asvetliakov.vscode-neovim": 1
+    }
+}

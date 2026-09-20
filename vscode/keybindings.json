@@ -1,0 +1,48 @@
+// Place your key bindings in this file to override the defaultsauto[]
+[
+    {
+        "key": "alt+cmd+-",
+        "command": "search.action.collapseSearchResults"
+    },
+    {
+        "key": "alt+cmd+=",
+        "command": "search.action.expandSearchResults"
+    },
+    {
+        "key": "ctrl+shift+t",
+        "command": "workbench.action.tasks.runTask",
+        "args": "RunCurrentTest"
+    },
+    {
+        "key": "shift shift",
+        "command": "workbench.action.quickOpen"
+    },
+    {
+        "key": "cmd+e",
+        "command": "workbench.action.quickOpenPreviousRecentlyUsedEditor"
+    },
+    {
+        "key": "cmd+shift+t",
+        "command": "java.test.goToTest",
+        "when": "editorTextFocus && java:testRunnerActivated"
+    },
+    {
+        "key": "cmd+alt+b",
+        "command": "git.blame.toggleEditorDecoration"
+    },
+    {
+        "key": "cmd+alt+h",
+        "command": "gitlens.showLineHistoryView",
+        "when": "editorTextFocus"
+    },
+    {
+        "key": "e",
+        "command": "renameFile",
+        "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
+    },
+    {
+        "key": "enter",
+        "command": "-renameFile",
+        "when": "filesExplorerFocus && foldersViewVisible && !explorerResourceIsRoot && !explorerResourceReadonly && !inputFocus"
+    }
+]

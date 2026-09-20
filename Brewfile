@@ -124,6 +124,12 @@ brew "qemu"
 brew "rbenv"
 # Persistent key-value database, with built-in net interface
 brew "redis"
+# Fast file search, used by Neovim's telescope.nvim to list files
+brew "fd"
+# Recursively search directories, used by Neovim's telescope.nvim (live_grep)
+brew "ripgrep"
+# CLI parser compiler, used by Neovim's nvim-treesitter to build parsers
+brew "tree-sitter-cli"
 # Utility that provides fast incremental file transfer
 brew "rsync"
 # Login and retrieve AWS temporary credentials using a SAML IDP
@@ -208,7 +214,7 @@ vscode "vscjava.vscode-java-dependency"
 vscode "vscjava.vscode-java-pack"
 vscode "vscjava.vscode-java-test"
 vscode "vscjava.vscode-maven"
-vscode "vscodevim.vim"
+vscode "asvetliakov.vscode-neovim"
 vscode "xadillax.viml"
 vscode "yzane.markdown-pdf"
 npm "@forge/cli"

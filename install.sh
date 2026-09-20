@@ -17,8 +17,12 @@ LINKS=(
   "git/gitignore_global:$HOME/.gitignore_global"
 
   "vim/init.vim:$HOME/.vimrc"
+  "vim/nvim-init.lua:$HOME/.config/nvim/init.lua"
   "vim/ideavimrc:$HOME/.ideavimrc"
   "tmux/tmux.conf:$HOME/.tmux.conf"
+
+  "vscode/settings.json:$HOME/Library/Application Support/Code/User/settings.json"
+  "vscode/keybindings.json:$HOME/Library/Application Support/Code/User/keybindings.json"
 
   "asdf/asdfrc:$HOME/.asdfrc"
   "asdf/tool-versions:$HOME/.tool-versions"
@@ -65,6 +69,19 @@ fi
 for entry in "${LINKS[@]}"; do
   link "${entry%%:*}" "${entry##*:}"
 done
+
+# iTerm2 has no per-file symlink target. Point it at the whole folder
+# instead: it reads iterm/com.googlecode.iterm2.plist from there, and
+# (once "Save changes to folder when iTerm2 quits" is checked in
+# Preferences > General > Preferences) writes back into the same file.
+defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$REPO/iterm"
+defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+echo "linked   iTerm2 custom prefs folder -> $REPO/iterm"
+
+# Without this, held h/j/k/l don't repeat in VSCode (macOS shows the
+# accent picker instead) — breaks vscode-neovim movement.
+defaults write com.microsoft.VSCode ApplePressAndHoldEnabled -bool false
+echo "set      com.microsoft.VSCode ApplePressAndHoldEnabled -> false"
 
 if [ ! -f "$HOME/.zshrc.local" ]; then
   echo '# Machine-local secrets and overrides. Not version controlled.' > "$HOME/.zshrc.local"
