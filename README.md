@@ -7,7 +7,7 @@ Machine-level tool configs, tracked here and symlinked into place.
 Order matters. The configs reference tools that have to exist first.
 
 ```bash
-git clone <this-repo> ~/host-configs
+git clone https://github.com/oudam-meas/mac-host-configs.git ~/host-configs
 ~/host-configs/bootstrap.sh   # installs the tools
 ~/host-configs/install.sh     # symlinks the configs
 asdf install                  # runtimes named in asdf/tool-versions
