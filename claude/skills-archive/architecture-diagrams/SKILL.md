@@ -13,6 +13,13 @@ This skill decides **what to draw**. Two other skills decide **how to draw it**:
 All three share one model and one folder. Read this file first, then invoke the skill that
 matches.
 
+**Format.** C4 diagrams are draw.io files. The `.drawio` is the source, a person edits it
+in the app, and an exported SVG is what markdown embeds. Sequence diagrams stay in
+PlantUML, because draw.io has no lifeline layout and every message would be placed by hand.
+
+PlantUML C4 and hand-placed SVG were both retired on 26 Sep 2026. They sit in
+`skills-archive/` if a reason to bring one back turns up.
+
 ---
 
 ## 1. Decide which diagram
@@ -80,10 +87,11 @@ own diagram, never an extra box on the main one.
 
 ### About the tooling, stated accurately
 
-PlantUML has no built-in C4 diagram type. `Person(...)` and `Container(...)` are
-preprocessor macros from C4-PlantUML, vendored into PlantUML's standard library and shipped
-inside `plantuml.jar`. They expand into ordinary PlantUML shapes. The practical effect is
-that C4 works offline with no extra install. Do not describe it as native syntax.
+draw.io ships a C4 shape library in the app itself, so the shapes are the real thing and
+need no install. They are ordinary mxGraph shapes carrying `c4Name`, `c4Type`,
+`c4Technology` and `c4Description` data fields, which is what makes the **Edit Data**
+dialog show named fields instead of raw HTML. The draw.io CLI can also lay a diagram out
+for you from CSV. Do not place boxes by hand on a diagram with more than about six of them.
 
 ---
 
@@ -92,23 +100,27 @@ that C4 works offline with no extra install. Do not describe it as native syntax
 ```
 docs/architecture/
   model.md                                  the shared element table
-  _style.puml                               the shared house style, included by every diagram
+  _style.puml                               house style for the sequence diagrams
   adr/0001-use-a-bff-for-the-vendor-call.md decisions and their reasons
-  c4-<system>-context.puml
-  c4-<system>-container.puml
-  c4-<system>-component-<container>.puml
-  seq-<system>-<scenario>.puml
-  rendered/                                 generated SVG, not hand-edited
+  c4-<system>-context.drawio                C4, the source
+  c4-<system>-container.drawio
+  c4-<system>-component-<container>.drawio
+  seq-<system>-<scenario>.puml              sequence diagrams
+  rendered/                                 exported SVG, not hand-edited
 ```
 
-The name after `@startuml` matches the file name without the extension. Keep both
-kebab-case.
+Keep every name kebab-case. For a sequence diagram the name after `@startuml` matches the
+file name without the extension.
 
-### The house style, in one file
+One diagram is never kept in two formats. The generated one would overwrite what a person
+had edited by hand.
 
-Every diagram includes `_style.puml`, directly after its C4 include. One file means every
-diagram in the repository looks the same, and a change to the look is one edit instead of
-twenty. Never put a `skinparam` line in an individual diagram.
+### The house style for sequence diagrams
+
+Every sequence diagram includes `_style.puml`, directly after its include. One file means
+they all look the same, and a change to the look is one edit instead of twenty. Never put a
+`skinparam` line in an individual diagram. C4 diagrams take their look from draw.io's own
+shape library instead, and `c4-diagrams/drawio.md` holds those styles.
 
 ```plantuml
 ' _style.puml — include it AFTER the C4 include, because it calls C4 macros.
@@ -128,20 +140,21 @@ The include path is relative to the diagram file, so keep every diagram beside
 
 ## 4. Render every diagram before delivering
 
-A diagram that has not been rendered has not been checked. **SVG is the default output.**
+A diagram that has not been rendered has not been checked. **SVG is the default output**,
+because it stays sharp at any zoom, keeps the text as real text, and is what markdown
+embeds.
 
 ```bash
-java -jar plantuml.jar -tsvg -nometadata -o rendered docs/architecture/*.puml
+# C4, from the draw.io app
+drawio -x -f svg --crop -o rendered/c4-<name>.svg c4-<name>.drawio
+
+# sequence diagrams
+plantuml -tsvg -nometadata -o rendered docs/architecture/seq-*.puml
 ```
 
-SVG stays sharp at any zoom, keeps the text as real text, and produces a readable diff in
-git. `-nometadata` strips the embedded source, which keeps that diff clean. Render PNG as
-well only when the destination cannot display SVG. If your own review tool cannot open an
-SVG, render a PNG for review only and still deliver the SVG.
-
-If PlantUML reports `Dot executable does not exist`, Graphviz is missing. Add
-`!pragma layout smetana` as the first line after `@startuml` in each static C4 file.
-Sequence diagrams do not need Graphviz.
+`--crop` trims the page to the drawing. `-nometadata` strips the embedded source, which
+keeps the diff clean. Render a PNG as well when you want a picture to look at, or when the
+destination cannot display SVG.
 
 After rendering, look at the image. Fix cut-off labels, lines crossing through boxes, and
 any flow that does not read left to right.
@@ -158,7 +171,7 @@ Before asking, look for the answer yourself. `docker-compose.yml`, Kubernetes ma
 structural questions directly.
 
 If you cannot ask, or nobody answers, choose the most likely reading. Write the assumptions
-as `' ASSUMPTION:` comments at the top of the `.puml` file, and repeat them in your reply.
+under an **Assumptions** heading in `model.md`, and repeat them in your reply.
 
 ---
 
@@ -193,7 +206,9 @@ When asked to check or improve a diagram rather than draw one, review in this or
 5. **Labels.** Does every line have a specific verb phrase, and a protocol when it crosses a
    process? Is every element typed and described? Does every container and component state
    its technology?
-6. **Readability.** Title, legend, element count, left-to-right flow. Is `_style.puml`
-   included, and is the output SVG?
+6. **Readability.** Title, legend, element count, flow direction. At most 4 boxes in a row
+   and about 10 on the diagram, with anything left out named in the legend. Does any label
+   sit on a line, a box or another label? That one is only visible in the exported picture,
+   so export it and look.
 
-Report the findings in that order, most important first, and offer the corrected `.puml`.
+Report the findings in that order, most important first, and offer the corrected file.

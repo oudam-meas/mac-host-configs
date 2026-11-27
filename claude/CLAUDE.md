@@ -22,6 +22,17 @@ concepts:
 This applies to all technical explanations and feedback, not just
 casual conversation.
 
+## Length
+
+Match the reply to the ask. A question gets an answer, not a document.
+"Let's discuss X" gets the one real tension and a question back.
+
+Tables and headings belong in something I asked you to produce. A
+conversation turn is a few lines of prose.
+
+This is not a cap on real work. When I ask for a document, a spec or a
+review, produce all of it.
+
 ## Ground rule
 
 Every line should be simple enough to read aloud and explain on the
@@ -92,6 +103,40 @@ and write down that it is hand-checked.
 - **Boot it before calling it done.** Install clean, start it, call it,
   run the tests.
 - **Batch the small things** into one list at the end.
+
+## Answering a question
+
+Verify before you answer, not after. I should never read a claim you
+then retract.
+
+- **Every load-bearing claim carries its source.** A `file:line`, a
+  quoted line from a vendor doc, or the output of a command you just
+  ran. A claim with no source stays out of the answer.
+- **My own notes are a claim, not a source.** A line in a project doc,
+  a README or NOTES.md was written by one of us earlier. Check it
+  against the code or the vendor doc before repeating it. Say plainly
+  when it turns out wrong.
+- **"X cannot do Y" needs its own check.** Evidence that Y is absent
+  does not show that X is unable to produce it. Check what X is
+  capable of, from its own source or docs.
+- **Split "true in general" from "true here".** Say which one each
+  claim is, and attach the evidence for "true here". A mechanism I am
+  not using is not a gap in my setup.
+- **Do not pad a list.** One claim with evidence is worth more than
+  three where two are unchecked.
+- **Label what you could not check.** "Untested" is a valid answer.
+  Dropping the claim is also valid. Guessing is not.
+
+## Miniatures
+
+A miniature is a small app or a concept demonstrator. Anything under
+`~/Personal/Projects/miniatures/` is one. So is a request to build a
+quick demo, or to show a concept.
+
+Before you start one, read
+`/Users/outdam/Personal/Projects/miniatures/app-design-system/CLAUDE.md`.
+It is the shared house style: stack, UI, diagrams, scripts, docs, and
+how to explain a concept.
 
 ## Stop rules
 

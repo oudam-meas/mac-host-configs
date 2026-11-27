@@ -1,0 +1,60 @@
+diagram:
+  id: notification-container-authz
+  level: container
+  scope: notificationSystem
+  title: C4 container diagram for the notification system, with authorisation
+  desc: >-
+    Product services call the Notification API with an OAuth token. Support staff use the
+    admin web app, which signs them in through the identity provider and calls the API.
+    The API gets signing keys from the identity provider, asks a policy engine sidecar
+    whether each action is allowed using AuthZEN, reads and writes the Notification DB,
+    and reads contact details from the customer profile system.
+
+# kind: person | system | container | component  (in scope = purple)
+#       external  (another team's or third-party system = grey)
+elements:
+  - {id: productServices, kind: external, name: Product services, type: Software system,
+     desc: "Order, payment services", x: 40, y: 30, w: 170, h: 70}
+  - {id: identityProvider, kind: external, name: Identity provider, type: Software system,
+     desc: Issues and checks tokens, x: 255, y: 30, w: 170, h: 70}
+  - {id: supportStaff, kind: person, name: Support staff, type: Person,
+     desc: Manages templates, x: 470, y: 30, w: 170, h: 70}
+  - {id: notificationApi, kind: container, name: Notification API, type: "Container: Node.js, ECS",
+     desc: "Checks tokens, enforces", x: 40, y: 165, w: 170}
+  - {id: adminWebApp, kind: container, name: Admin web app, type: "Container: Next.js",
+     desc: "BFF, staff login", x: 470, y: 165, w: 170}
+  - {id: notificationDb, kind: container, name: Notification DB, type: "Container: PostgreSQL",
+     desc: "Status, templates tables", x: 40, y: 320, w: 170, shape: db}
+  - {id: policyEngine, kind: container, name: Policy engine, type: "Container: OPA sidecar",
+     desc: Decides allow or deny, x: 255, y: 320, w: 170}
+  - {id: customerProfile, kind: external, name: Customer profile, type: Software system,
+     desc: Contact details, x: 470, y: 470, w: 170}
+
+groups:
+  - {id: notificationSystem, kind: boundary, label: "Notification system [Software system]",
+     x: 20, y: 135, w: 640, h: 301, label_pos: bottom-left}
+
+# path: full route from source edge to 4px before target edge; only straight or L-shaped segments
+relationships:
+  - {from: productServices, to: notificationApi, label: Sends requests, tech: OAuth JWT,
+     path: [[125, 100], [125, 161]], label_at: [135, 110], two_lines: true}
+  - {from: supportStaff, to: adminWebApp, label: Manages templates, tech: HTTPS,
+     path: [[555, 100], [555, 161]], label_at: [545, 110], anchor: end, two_lines: true}
+  - {from: notificationApi, to: identityProvider, label: Gets keys, tech: JWKS, two_lines: true,
+     path: [[210, 190], [280, 190], [280, 104]], label_at: [290, 144]}
+  - {from: adminWebApp, to: identityProvider, label: Signs staff in, tech: OIDC, two_lines: true,
+     path: [[470, 190], [400, 190], [400, 104]], label_at: [410, 144]}
+  - {from: adminWebApp, to: notificationApi, label: Calls admin API, tech: "HTTPS, JWT",
+     path: [[470, 220], [214, 220]], label_at: [340, 206], anchor: middle}
+  - {from: notificationApi, to: notificationDb, label: "Reads, writes", tech: SQL,
+     path: [[70, 241], [70, 316]], label_at: [78, 300]}
+  - {from: notificationApi, to: policyEngine, label: "Allowed?", tech: AuthZEN,
+     path: [[170, 241], [170, 280], [340, 280], [340, 316]], label_at: [180, 266]}
+  - {from: notificationApi, to: customerProfile, label: Reads contacts, tech: HTTPS,
+     path: [[210, 235], [450, 235], [450, 508], [466, 508]], label_at: [458, 330]}
+
+legend:
+  - "Purple: our containers. Grey: other systems. Teal: people. Dashed: system boundary."
+  - "PEP: Notification API. Policies come from Git via CI (PAP). The API sends known facts (PIP)."
+  - "Not shown: telemetry. Edge (load balancer, WAF) is on the deployment diagram."
+  - "Delivery path (queue, worker, webhooks) comes in step 4."

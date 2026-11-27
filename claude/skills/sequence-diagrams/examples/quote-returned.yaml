@@ -1,0 +1,21 @@
+scenario:
+  id: quote-returned
+  title: A quote comes back
+  desc: The user submits loan details and the vendor answers first time.
+  # model: docs/architecture/model.md          # checks every alias and name
+  # c4: docs/architecture/app-container.yaml   # checks every call is a real relationship
+
+participants:
+  - {id: user, kind: person, name: User}
+  - {id: webClient, kind: container, name: Web client, tech: "React, Vite"}
+  - {id: webServer, kind: container, name: Web server, tech: "Hono, Node.js"}
+  - {id: vendorApi, kind: external, name: Commission Quote API}
+
+steps:
+  - {from: user, to: webClient, label: Submits loan details}
+  - {from: webClient, to: webServer, label: "POST /api/quotes"}
+  - {from: webServer, to: webServer, label: Checks the loan details}
+  - {from: webServer, to: vendorApi, label: "POST /quote with the api-key"}
+  - {from: vendorApi, to: webServer, label: "200 rate and commission cents", return: true}
+  - {from: webServer, to: webClient, label: "200 with the quote", return: true}
+  - {from: webClient, to: user, label: Shows the quote, return: true}

@@ -1,0 +1,28 @@
+scenario:
+  id: quote-vendor-timeout
+  title: The vendor times out
+  desc: The vendor call times out, is retried once, and the user is told either way.
+
+participants:
+  - {id: user, kind: person, name: User}
+  - {id: webClient, kind: container, name: Web client, tech: "React, Vite"}
+  - {id: webServer, kind: container, name: Web server, tech: "Hono, Node.js"}
+  - {id: vendorApi, kind: external, name: Commission Quote API}
+
+steps:
+  - {from: user, to: webClient, label: Submits loan details}
+  - {from: webClient, to: webServer, label: "POST /api/quotes"}
+  - note: 3s timeout, one retry
+    over: [webServer, vendorApi]
+  - frame: alt
+    branches:
+      - when: The retry answers
+        steps:
+          - {from: webServer, to: vendorApi, label: "POST /quote, then once more"}
+          - {from: vendorApi, to: webServer, label: "200 rate and commission cents", return: true}
+          - {from: webServer, to: webClient, label: "200 with the quote", return: true}
+      - when: Both attempts time out
+        steps:
+          - {from: webServer, to: vendorApi, label: "POST /quote, then once more"}
+          - {from: webServer, to: webClient, label: "503 quote unavailable", return: true}
+  - {from: webClient, to: user, label: Shows the quote or the error, return: true}

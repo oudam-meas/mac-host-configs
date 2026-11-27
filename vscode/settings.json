@@ -19,7 +19,7 @@
     "[gitconfig]": {
         "editor.defaultFormatter": "yy0931.gitconfig-lsp"
     },
-    "workbench.colorTheme": "GitHub Dark Default",
+    "workbench.colorTheme": "Kiro Dark",
     "editor.cursorSurroundingLines": 8,
     "editor.cursorBlinking": "smooth",
     "vscode-neovim.neovimExecutablePaths.darwin": "/opt/homebrew/bin/nvim",
@@ -31,7 +31,7 @@
     "workbench.secondarySideBar.defaultVisibility": "visible",
     "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
     "claudeCode.preferredLocation": "panel",
-    "window.zoomLevel": 1.5,
+    "window.zoomLevel": 1.1,
     "claudeCode.useTerminal": true,
     "workbench.iconTheme": "material-icon-theme",
     "workbench.fontAliasing": "auto",
@@ -40,5 +40,34 @@
     "workbench.browser.openLocalhostLinks": false,
     "extensions.experimental.affinity": {
         "asvetliakov.vscode-neovim": 1
-    }
+    },
+    "claudeCode.hideOnboarding": true,
+    "chat.viewSessions.orientation": "stacked",
+    "editor.tokenColorCustomizations": {
+        "[GitHub Dark Default]": {
+            "textMateRules": [
+                {
+                    "scope": "meta.paragraph.markdown",
+                    "settings": {
+                        "foreground": "#8b949e"
+                    }
+                },
+                {
+                    "scope": "markup.bold.markdown",
+                    "settings": {
+                        "foreground": "#e6edf3",
+                        "fontStyle": "bold"
+                    }
+                },
+                {
+                    "scope": "punctuation.definition.bold.markdown",
+                    "settings": {
+                        "foreground": "#484f58",
+                        "fontStyle": ""
+                    }
+                }
+            ]
+        }
+    },
+    "hediet.vscode-drawio.resizeImages": null
 }

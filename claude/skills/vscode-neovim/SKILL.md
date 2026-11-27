@@ -62,6 +62,19 @@ These need an active language server for the file's language — if one
 isn't installed/running, the key does nothing. Check that before
 assuming the mapping is broken.
 
+## Our added file/fuzzy-find bindings
+
+Plain nvim uses nvim-tree and telescope for these, but both are
+disabled under VSCode (see above), so `vim/nvim-init.lua` binds the
+same `<leader>` keys to VSCode's own equivalents instead — same
+muscle memory, no plugin needed:
+
+| Key | VSCode command | Same as plain nvim's |
+|---|---|---|
+| `<leader>ee` | `workbench.view.explorer` | `:NvimTreeToggle` |
+| `<leader>ff` | `workbench.action.quickOpen` | `:Telescope find_files` |
+| `<leader>fg` | `workbench.action.findInFiles` | `:Telescope live_grep` |
+
 ## Known gaps, and the fixes in this repo
 
 vscode-neovim's own defaults stop at the editor's edges. Three things

@@ -98,3 +98,4 @@ export COLORTERM=truecolor
 
 # Secrets and per-machine overrides, kept out of version control.
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+export OREILLY_CHROME_PROFILE="Profile 1"

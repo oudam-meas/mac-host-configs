@@ -1,517 +1,649 @@
 ---
 name: c4-diagrams
-description: Draw C4 model architecture diagrams as left-to-right PlantUML — system context, container, component and deployment. Use when someone asks for a C4 diagram, an architecture diagram, a system overview, a services or dependency map, or asks to show boundaries, what talks to what, or what is inside a system.
+description: Draw C4 model architecture diagrams from one YAML spec, rendered to a native editable draw.io file and to SVG for markdown, in one fixed house style. Use when someone asks for a C4 diagram, an architecture diagram, a system overview, a services or dependency map, or asks to show boundaries, what talks to what, or what is inside a system.
 ---
 
-# C4 diagrams in PlantUML
+# C4 diagrams from one YAML spec → SVG and draw.io
 
-The C4 model describes a software system at four levels of zoom. Each level answers one
-question for one audience. This skill covers the static structure. For a flow over time,
-use the `sequence-diagrams` skill instead.
+Every C4 diagram in this style starts as a **YAML spec**. A renderer script turns the one spec into three outputs:
 
-Two things matter more than anything else in this skill:
+- **Chat SVG** (theme classes) — shown inline with the visual tool.
+- **Standalone SVG** (style block, light and dark) — for download or artifact pages.
+- **draw.io file** (`.drawio`) — native, editable; arrows are attached to boxes by ID, so they stay connected when boxes move.
 
-1. **Consistency.** All diagrams for one system come from one model. The same thing has
-   the same alias, the same name and the same description in every diagram.
-2. **Domain boundary.** Every diagram has exactly one scope. What is inside the boundary
-   is drawn in detail. What is outside is drawn as a plain box with no internals.
+The spec is the single source of truth. This is Brown's "modelling" idea (C4 book, Ch 12): one model, many views. Never hand-edit an output; change the spec and render again.
 
----
+**What the diagram says is `modelling.md`, in this folder.** The model table, the four abstractions, choosing the level, the rules, the design principles and the vocabulary all live there. Read it first, every time. This file decides how the diagram is written and how it looks.
 
-## Step 1: Build the model before you draw
-
-Never start with PlantUML syntax. Start with a list of elements.
-
-Write or update `docs/architecture/model.md` with one table. Every diagram then uses
-aliases from this table and nothing else.
-
-| alias | type | name | technology | description | inside our boundary? |
-|---|---|---|---|---|---|
-| `staff` | person | Lending Staff | — | Generates commission quotes | n/a |
-| `quoteApp` | software system | Commission Quote App | — | Captures loan details, shows the quote | yes |
-| `web` | container | Quote Web App | React | Loan form and quote display | yes |
-| `api` | container | Quote BFF API | Node.js | Validates input, holds the api-key | yes |
-| `vendorApi` | software system | Vendor Commission API | — | Calculates the commission | no |
-
-Rules for the table:
-
-- One row per real thing. If you cannot name the technology of a container, you do not yet
-  understand it well enough to draw it.
-- The alias is `lowerCamelCase`, short, and never changes once used.
-- The description is one sentence about responsibility, not about implementation, and it is
-  **10 words or fewer**. See the density budget in Step 4.
-- The last column is the domain boundary. It decides which macro you use later
-  (`Container` vs `System_Ext`).
-
-If the model table already exists, read it first and extend it. Do not invent a second name
-for something that is already in the table.
+**Where the other pieces are:**
+- `modelling.md` in this folder: what goes on the diagram, and what does not.
+- `sequence-diagrams`: a flow over time. Same shape: one YAML spec, a renderer, a native draw.io file. Its participants come from the same model table.
 
 ---
 
-## Step 2: Know the four abstractions
+## 0. On this machine
 
-Each abstraction has one test question. Ask the question, do not guess.
+Claude Code, macOS. Three facts that change the commands below.
 
-| Abstraction | Test question | Yes means | Examples |
-|---|---|---|---|
-| **Person** | Is it a human role that uses the system? | Person | Lending staff, customer, support engineer |
-| **Software system** | Is it a whole product with its own owner and its own reason to exist? | Software system | Commission Quote App, Salesforce, the vendor API |
-| **Container** | Is it separately runnable or separately deployable? | Container | SPA, API process, database, mobile app, serverless function, message topic |
-| **Component** | Does it run inside one container's process, and is it a named grouping of code with a clear responsibility? | Component | Controller, validator, vendor client, repository |
-| **Code** | Is it a class, interface or function? | Code | `QuoteValidator.ts` |
-
-A container is a deployable unit. A component is not deployable on its own. That single
-sentence resolves most arguments.
-
-The code level is optional and usually not worth drawing by hand. Generate it from the IDE
-if it is really needed.
-
----
-
-## Step 3: Pick the level
-
-| Level | Diagram | Scope (exactly one) | Primary elements | Supporting elements | Audience |
-|---|---|---|---|---|---|
-| 1 | System Context | One software system | The system, as one box | People and external systems it touches | Everyone, technical and non-technical |
-| 2 | Container | One software system | The containers inside it | People and external systems touching those containers | Architects, developers, operations |
-| 3 | Component | One container | The components inside it | Other containers in the same system, plus people and external systems touching those components | Architects and developers |
-| 4 | Code | One component | Classes and interfaces | — | Rarely useful, generate it |
-
-Two extra diagram types exist:
-
-- **System landscape** — many software systems across an organisation. Use it when the
-  question is about the estate, not about one system.
-- **Deployment** — which container runs on which infrastructure node, in which environment.
-  Use `!include <C4/C4_Deployment>` and `Deployment_Node`.
-
-Default answer for most requests: draw the context diagram and the container diagram. Draw
-a component diagram only for a container that is genuinely complex.
-
----
-
-## Step 4: The rules
-
-**Scope**
-
-1. One diagram, one scope. A container diagram covers one software system. A component
-   diagram covers one container.
-2. Never draw the internals of an external system. It is one box, always.
-3. Never mix levels in one diagram. Do not put a component next to a software system as if
-   they were peers, unless the component is inside the boundary and the system is a
-   supporting element outside it.
-4. Boundaries do not nest inside boundaries of the same type.
-
-**Elements**
-
-5. Every element states its type. The C4-PlantUML macros do this for you.
-6. Every element has a description. One sentence, about responsibility, within the density
-   budget below.
-7. Every container and every component states its technology.
-8. Names are the real names people use in the team, not generic words like "Service" or
-   "Backend".
-
-**Relationships**
-
-9. Every line is one direction, from the caller to the callee. Draw the direction of the
-   dependency, not the direction of the data.
-10. Every line is labelled with a specific verb phrase. "Requests a quote" is good. "Uses"
-    is not.
-11. Every line that crosses a process boundary states the protocol, for example
-    `JSON/HTTPS` or `gRPC` or `SQL/TCP`.
-12. If two things really call each other both ways, use `BiRel` and label both directions.
-    Usually one of the two is a callback or an event, and it is clearer as two `Rel` lines.
-
-**Diagram**
-
-13. Every diagram has a `title` that names the diagram type and the scope.
-14. Every diagram shows a legend with `SHOW_LEGEND()`.
-15. Expand every acronym in the description, or explain it in the legend.
-16. Architectural decisions do not go on the diagram. The diagram shows the result. Put the
-    reasoning in an ADR (Architecture Decision Record — a short markdown file recording one
-    decision and why it was made).
-
-**Density budget**
-
-A correct diagram can still be unreadable. "Keep it short" is too vague to follow, so these
-are numbers, not advice. Count the words before you render.
-
-17. Element description: **10 words maximum**, one sentence, no full stop.
-18. Relationship label: **5 words maximum**. It is a verb phrase, not a description.
-19. Technology field: **3 words maximum**. `React` and `Node.js` are enough. `React + Vite +
-    TypeScript` is not.
-20. Every box on a diagram serves that diagram's one scope. A development-only concern, a
-    future plan or a migration path is a second scope. Give it its own diagram.
-
-If a description will not fit in 10 words, the element is doing too much, or you are
-describing the implementation instead of the responsibility. Both are worth noticing.
-
-Worked comparison:
-
-| Too long | Within budget |
-|---|---|
-| "Captures loanAmount, loanTermInMonths and riskBand. Shows the quote, the loading state and the error state" | "Loan form and quote display" |
-| "Validates the loan details, holds the vendor api-key, calls the vendor and maps failures to safe error responses" | "Validates input, holds the api-key" |
-| "Requests a commission quote for the submitted loan" | "Requests a quote" |
-
----
-
-## Step 5: Write the PlantUML
-
-Use the standard library include. It ships inside `plantuml.jar` and needs no network.
-
-Be accurate about what this is. PlantUML has **no built-in C4 diagram type**. `Person(...)`
-and `Container(...)` are preprocessor macros from C4-PlantUML, which is vendored into
-PlantUML's standard library. They expand into ordinary PlantUML rectangles and skinparams.
-Confirm the bundled version with `java -jar plantuml.jar -stdlib`. The practical effect is
-that C4 works offline with no extra install, but do not describe it as native syntax.
-
-### The house style
-
-Create `docs/architecture/_style.puml` once, and include it in every diagram. One file means
-every diagram in the repository looks the same, and a change to the look is one edit rather
-than twenty.
-
-```plantuml
-' _style.puml — include it AFTER the C4 include, because it calls C4 macros.
-' The page is light grey and the boundary card is white. On a white page a white
-' boundary is invisible, which is the most common readability complaint.
-
-skinparam backgroundColor #EEF1F5
-skinparam shadowing false
-
-UpdateBoundaryStyle($bgColor="#FFFFFF", $borderColor="#7A869A", $fontColor="#42526E")
-```
-
-Two rules about it:
-
-- The include order is fixed: `!include <C4/...>` first, then `!include _style.puml`. The
-  style file calls `UpdateBoundaryStyle`, which does not exist until the C4 include has run.
-- The path is relative to the `.puml` file that includes it, so keep every diagram in the
-  same folder as `_style.puml`.
-
-Do not put `skinparam` lines in individual diagrams. They belong in the one style file.
-
-### The template
-
-```plantuml
-@startuml commission-quote-container
-' Level 2 - Container. Scope: the Commission Quote App.
-!pragma layout smetana
-!include <C4/C4_Container>
-!include _style.puml
-LAYOUT_LEFT_RIGHT()
-title Container diagram — Commission Quote App
-
-' --- people (left edge) ---
-Person(staff, "Lending Staff", "Generates commission quotes")
-
-' --- the system in scope ---
-System_Boundary(quoteApp, "Commission Quote App") {
-  Container(web, "Quote Web App", "React", "Loan form and quote display")
-  Container(api, "Quote BFF API", "Node.js", "Validates input, holds the api-key")
-}
-
-' --- external systems (right edge) ---
-System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
-
-' --- relationships, in flow order ---
-Rel(staff, web, "Submits loan details", "HTTPS")
-Rel(web, api, "POST /api/quotes", "JSON/HTTPS")
-Rel(api, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
-
-SHOW_LEGEND()
-@enduml
-```
-
-Include file per level:
-
-| Level | Include |
-|---|---|
-| Context, landscape | `!include <C4/C4_Context>` |
-| Container | `!include <C4/C4_Container>` |
-| Component | `!include <C4/C4_Component>` |
-| Deployment | `!include <C4/C4_Deployment>` |
-| Dynamic (numbered steps on a static layout) | `!include <C4/C4_Dynamic>` |
-
-Each include already contains the ones above it. `C4_Component` gives you `Container` and
-`System` too.
-
-Macros you will actually use:
-
-```
-Person(alias, "Name", "Description")
-Person_Ext(alias, "Name", "Description")
-System(alias, "Name", "Description")
-System_Ext(alias, "Name", "Description")
-SystemDb(alias, "Name", "Description")
-SystemQueue(alias, "Name", "Description")
-Container(alias, "Name", "Technology", "Description")
-ContainerDb(alias, "Name", "Technology", "Description")
-ContainerQueue(alias, "Name", "Technology", "Description")
-Container_Ext(alias, "Name", "Technology", "Description")
-Component(alias, "Name", "Technology", "Description")
-System_Boundary(alias, "Name") { ... }
-Container_Boundary(alias, "Name") { ... }
-Deployment_Node(alias, "Name", "Technology", "Description") { ... }
-Rel(from, to, "Label", "Technology")
-Rel_U / Rel_D / Rel_L / Rel_R      ' same, with a direction hint
-BiRel(from, to, "Label", "Technology")
-Lay_U / Lay_D / Lay_L / Lay_R      ' layout hint only, draws no line
-AddElementTag("name", $bgColor="#f2f2f2", $borderStyle="dashed", $legendText="...")
-```
-
-Notes on syntax:
-
-- The name after `@startuml` becomes the output file name. Use a kebab-case name that
-  matches the file, for example `commission-quote-container`.
-- To skip an optional argument, use the keyword form: `$tags="test double"`. There is no
-  space around the `=`.
-- Do not put a comma inside a tag name. Combine tags with `+`.
-
----
-
-## Step 6: Make the left-to-right layout work
-
-`LAYOUT_LEFT_RIGHT()` sets the direction. Declaration order does the rest.
-
-Declare elements in this order, and the diagram reads left to right:
-
-1. People
-2. Containers that face the user (web app, mobile app)
-3. Containers in the middle (APIs, workers)
-4. Data stores and queues
-5. External systems
-
-Then declare relationships in the order the flow actually happens.
-
-If the layout is still wrong:
-
-- Use `Rel_R` and `Rel_D` to push a specific line.
-- Use `Lay_D(a, b)` to place `b` below `a` without drawing a line.
-- Use `Lay_Distance(a, b, 2)` to add space.
-- Do not fight the layout engine with more than three hints. If you need more than three,
-  the diagram has too many elements. Split it.
-
-Element count guide: 3 to 10 boxes is comfortable. More than about 15 means the scope is
-wrong, or you are drawing two diagrams at once.
-
----
-
-## Step 7: Render and check
-
-A diagram that does not render is not delivered. Always run the renderer.
-
-**SVG is the default output.** Use `-tsvg`:
+**PyYAML is not installed on any python here, and `uv` is.** Run the renderer through `uv`,
+which fetches PyYAML into a throwaway environment and installs nothing:
 
 ```bash
-# needs java and plantuml.jar; graphviz `dot` is used if present
-java -jar plantuml.jar -tsvg -nometadata -o rendered docs/architecture/*.puml
+c4render() { uv run --quiet --with pyyaml python3 ~/.claude/skills/c4-diagrams/scripts/c4render.py "$@"; }
+
+c4render spec.yaml --check
+c4render spec.yaml --svg-file <name>.svg --drawio <name>.drawio
 ```
 
-Why SVG rather than PNG:
+**There is no chat renderer.** `read_me` and `show_widget` are claude.ai tools. In Claude
+Code, `--svg-chat` has no use: write the files.
 
-- It stays sharp at any zoom. A container diagram is wide, and readers zoom in.
-- The text is real text, so it can be selected, searched and read by a screen reader.
-- The files are smaller, and a change produces a readable diff in git.
-- `-nometadata` strips the embedded source, which keeps that diff clean.
+**Look at the picture with `rsvg-convert`**, which is installed. It reads the style block
+and the classes, so what it draws is what a browser draws. No Playwright needed.
 
-Render PNG as well only when the destination cannot display SVG — some chat clients, some
-older wikis, and PowerPoint. Then add a second pass with `-tpng`.
-
-One practical note. If your own review tool cannot open an SVG, render a PNG **for review
-only**, look at that, and still deliver the SVG.
-
-If `dot` is missing, PlantUML prints `Dot executable does not exist`. Add
-`!pragma layout smetana` as the first line after `@startuml`. Smetana is PlantUML's built-in
-layout engine written in Java, so it needs no external program. Sequence diagrams never
-need `dot`.
-
-Then look at the rendered image before you hand it over. Check that no label is cut off,
-no line crosses through a box, and the flow reads left to right.
-
----
-
-## Step 8: When to ask for clarification
-
-Ask only when the answer changes the shape of the diagram. Batch the questions into one
-message. Ask at most three. Never ask about colours, file names or tooling — choose the
-defaults in this skill.
-
-Ask when:
-
-| Situation | Question to ask |
-|---|---|
-| The system boundary is unclear | "Which of these do we build and own, and which belong to someone else?" |
-| The level is unclear | "Who is the reader? A context diagram is for everyone, a container diagram is for the team." |
-| Something might be a container or a component | "Is X deployed and started on its own, or does it run inside another process?" |
-| A "service" is named but not described | "Is X one process, or several?" |
-| The request says "everything" | "Which one system should this diagram cover?" |
-
-Do not ask when:
-
-- The codebase is available. Read it. Deployment files, `docker-compose.yml`, `package.json`
-  workspaces, CI configuration and route files answer the container question directly.
-- The answer only affects layout or naming detail.
-- You were told to proceed, or nobody is available to answer.
-
-If you cannot ask, choose the most likely reading, write the assumptions as comments at the
-top of the `.puml` file, and repeat them in your reply:
-
-```plantuml
-' ASSUMPTION: the mock vendor API is a development stand-in, not part of our system.
-' ASSUMPTION: the SPA and the API are deployed separately.
+```bash
+rsvg-convert -f png -z 1.4 -b white -o /tmp/check.png <name>.svg
 ```
 
 ---
 
-## Step 9: Correct the vocabulary, gently and once
+## 1. Workflow
 
-People mix up C4 terms constantly. When it happens, do three things in one short sentence:
-name the correct term, give the test question, and then carry on drawing. Do not lecture,
-and do not repeat the correction later in the same conversation.
+1. **Decide scope and level first.** For a context diagram, ask two questions per capability:
+   - Does it need an external party? That party is a box now. Does it call us back? Add that arrow too.
+   - Does it need stored data? The store lives inside our system, so it appears only at Level 2.
+   - For cross-cutting systems, two tests: separate system or infrastructure (infrastructure → deployment diagram)? Who runs it (another team → Level 1; us → Level 2)?
+2. **Write the spec** (section 3) to `<system>-<level>.yaml` in the working directory. Use the layout templates (section 5) for coordinates.
+3. **Get the renderer** (needs Python 3 and PyYAML). Use the first one that exists:
+   1. `scripts/c4render.py` in this skill's folder (when the skill was installed from the zip).
+   2. The project copy at `claude/tools/c4render.py` in the "C4 model" project (`project_read`).
+   3. Section 8 of this file, written out to `c4render.py`.
+   Example specs: `examples/` in this skill's folder, and `claude/diagrams/` in the project.
+4. **Validate:** `c4render spec.yaml --check`. Fix every ERROR. Read every WARN and fix it unless it is a false alarm.
+5. **Render:**
+   - Chat: `--svg-chat out.svg`, then pass the file content to `show_widget` (call `read_me` with `modules: ["diagram"]` once per conversation first, silently). All explanation goes in the reply text, never inside the SVG. **Claude Code has neither tool. Skip this and write files.**
+   - Files: `--svg-file <name>.svg` and `--drawio <name>.drawio`. Add `--drawio-palette c4` for draw.io's standard C4 colours instead of the house colours.
+6. **Look at it** before handing it over: render the standalone SVG to a PNG and read it. Check that no label touches a line or a box.
+7. **Keep the spec.** Deliver the `.yaml` with any file outputs. If OM moves boxes in draw.io and wants to keep the layout, copy the new positions back into the spec.
 
-| What the person says | What is actually meant | What to say once |
+---
+
+## 2. What the validator enforces
+
+Errors (render stops):
+- Unknown kind, missing name/type/desc/position, duplicate IDs.
+- A container or component whose type has no technology (`Container: Node.js`).
+- Description over 10 words. Arrow label over 5 words. Arrow without label or technology.
+- Element outside the safe area (x 40–640). Overlapping boxes.
+- Diagonal arrow segments (only straight or L-bends).
+- An arrow crossing any box other than its own source and target.
+- An arrow or a boundary line running through any label.
+
+Warnings: text likely to overflow a box, boxes closer than 12 px, a label touching a box, two labels overlapping.
+
+---
+
+## 3. Spec format
+
+```yaml
+diagram:
+  id: notification-container-authz        # kebab-case, also the file name
+  level: context | container | component | deployment
+  scope: notificationSystem               # id of the one system or container in scope
+  title: C4 container diagram for ...     # names the level and the scope
+  desc: One or two sentences for screen readers.
+
+elements:                                 # kind decides colour
+  # person → teal; system | container | component → purple (in scope);
+  # external → grey (another team's or a third-party system)
+  - {id: notificationApi, kind: container, name: Notification API,
+     type: "Container: Node.js, ECS", desc: "Checks tokens, enforces",
+     x: 40, y: 165, w: 170}               # h defaults to 76 (use 70 to save space)
+  # shape: db → draw.io cylinder for data stores (the SVG keeps the plain box)
+
+groups:                                   # dashed rectangles, drawn behind elements
+  - {id: notificationSystem, kind: boundary | group, label: "Notification system [Software system]",
+     x: 20, y: 135, w: 640, h: 301, label_pos: bottom-left}   # boundary default bottom-left, group top-left
+
+relationships:                            # arrow from the caller (who starts the call)
+  - {from: notificationApi, to: policyEngine, label: "Allowed?", tech: AuthZEN,
+     path: [[170, 241], [170, 280], [340, 280], [340, 316]],  # source edge → 4 px before target edge
+     label_at: [180, 266]}                # anchor: start (default) | middle | end
+  # two_lines: true  → "label" then "[tech]" 16 px below (use beside short vertical arrows)
+  # tech_below: true → label above a horizontal line, tech below it (tech_gap: 30)
+  # highlight: true  → coral arrow; explain it in the legend (one per diagram)
+
+legend:                                   # 1–4 lines; explain every colour, the dashes, any highlight,
+  - "Purple: our containers. Grey: other systems. Teal: people. Dashed: system boundary."
+  - "Not shown: telemetry. Edge (load balancer, WAF) is on the deployment diagram."
+```
+
+Quote any YAML value that contains `?`, `:`, `,` or `#`.
+
+**Type line wording:** `Person`, `Software system` (ours or another team's), `External system` (third party), `Container: Tech`, `Component: Tech`.
+
+---
+
+## 4. House style (what the renderer produces)
+
+- Canvas: `viewBox="0 0 680 H"`, width always 680, content between x=40 and x=640, H computed from the lowest element plus the legend.
+- Box: three lines — name (14 px, medium), `[type]` (12 px), description (12 px). Corners rx 4, stroke 0.5.
+- **Width from the longest line:** `max(name chars × 7.6, type or desc chars × 6.5) + 12`. Common widths: 140, 160, 170, 176, 180, 200. About 25 characters of description fit in 170.
+- Colour means one thing: purple = in scope, grey = outside the scope, teal = people, dashed = boundary or grouping, coral = one highlighted arrow.
+- Arrows: 1.5 px, open chevron head, stop 4 px before the target box.
+- Labels: `Verb phrase [Technology]`, never on the line. Beside a vertical segment: 8–10 px right (`start`) or left (`end`). Above a horizontal segment: 12–14 px above. A label anchored `end` grows leftwards.
+- Two arrows between the same pair (call and callback): two parallel lines about 70 px apart.
+- Density: at most 4 boxes per row, about 10 per diagram. Otherwise split the diagram into slices and name what is not shown in the legend.
+
+---
+
+## 5. Layout templates (top-down tiers)
+
+**Context (L1)**
+
+| Tier | y | Contents |
 |---|---|---|
-| "This microservice is a component" | Container | "A microservice is deployed on its own, so in C4 it is a container. Components are the parts inside it." |
-| "Add the database as a component" | Container (`ContainerDb`) | "The database runs as its own process, so it is a container. I will use `ContainerDb`." |
-| "The frontend and backend are one container" | Two containers | "They are deployed separately, so C4 counts them as two containers." |
-| "Model our shared library as a container" | Component | "A library is not deployed on its own. It appears as a component inside each container that uses it." |
-| "Add a sub-component level" | No such level | "C4 has four levels and stops at code. If a container needs more depth, it is usually two containers." |
-| "Show Kubernetes and the load balancer here" | Deployment diagram | "Infrastructure belongs on a deployment diagram. The container diagram stays the same in every environment." |
-| "Draw what is inside their API" | Out of scope | "External systems stay as one box. We only draw the boundary and what we send them." |
-| "Show all our systems" | System landscape | "That is a system landscape diagram. A context diagram covers one system." |
-| "Put the tech decision on the diagram" | ADR | "The diagram shows the result. The reason belongs in an ADR next to it." |
-| "C4 replaces UML" | It does not | "C4 organises the boxes and arrows. UML sequence and state diagrams still work alongside it." |
-| "The message broker is one box" | Often one box per topic | "If routing per topic matters to the reader, model each topic as its own container." |
-| "Level 4 please" | Usually not needed | "The code level is generated from the IDE. A component diagram is usually the useful stopping point." |
+| 1 | 40 | Callers and people who start things (left: systems, right: people) |
+| 2 | 190 | Our system in the centre (x=230, w=170). Dependencies it reads on the right (x=500, w=140) |
+| 3 | 320 | External providers in a dashed group (x=40, w=600), up to 3 boxes |
+| 4 | 482 | People who receive the result |
+| 5 | 590 | Platform services group (identity provider, observability), if drawn |
 
-If the person keeps using a wrong term after one correction, do not correct it again. Use
-the correct term in your own output and let the diagram carry the meaning.
+Arrows to a bottom group must not cross the middle groups: leave a corridor at the left edge (x≈55–80) and route L-bends through it, or move boxes to open a gap.
 
----
+**Container (L2)**
 
-## Step 10: Self-check before delivering
-
-- [ ] The `.puml` file renders to SVG with no error.
-- [ ] `!include _style.puml` is present, directly after the C4 include.
-- [ ] No `skinparam` line sits in the diagram itself.
-- [ ] The title names the diagram type and the scope.
-- [ ] `SHOW_LEGEND()` is present.
-- [ ] Every element in the diagram exists in the model table, with the same alias and name.
-- [ ] Every container and component has a technology, in 3 words or fewer.
-- [ ] Every element has a description, in 10 words or fewer.
-- [ ] Every line has a specific label in 5 words or fewer, and every cross-process line has
-      a protocol.
-- [ ] No external system has internals.
-- [ ] Exactly one scope, one level. No development-only or future-plan box has crept in.
-- [ ] Fewer than about 15 boxes.
-- [ ] Assumptions are written as comments in the file.
+| Tier | y | Contents |
+|---|---|---|
+| 1 | 30 | Callers, identity provider, people — outside the boundary (h=70) |
+| Boundary | 135 → bottom | Dashed rectangle x=20, w=640, label bottom-left |
+| 2 | 165 | Entry containers: API (left), web app/BFF (right) |
+| 3 | 320 | Stores, queues, sidecars (e.g. policy engine) |
+| 4 | 420+ | Workers or processors, under the queue they read |
+| Last | below boundary | External systems called from inside |
 
 ---
 
-## Worked example: Commission Quote App
+## 6. draw.io output (native C4 objects)
 
-The system: staff enter loan details, the app calls an external vendor API, the vendor
-returns `quoteId`, `commissionRate` and `totalCommission`. The vendor API is not built yet,
-so the team runs a mock version of it.
+- Every element is a draw.io **UserObject** with the fields `c4Name`, `c4Type`, `c4Technology` and `c4Description`, and a placeholder label (`placeholders=1`) that shows them. In draw.io, OM edits the fields with **Edit Data (Ctrl+M)**, and the label updates itself (`metaEdit=1`).
+- The spec's type line is split for draw.io: `Container: Node.js, ECS` → `c4Type=Container`, `c4Technology=Node.js, ECS`.
+- Every arrow is a UserObject with `c4Type=Relationship`, `c4Description` (the label) and `c4Technology`. The label is attached to the line and placed at the spec's `label_at` position (as an offset from the path midpoint).
+- Arrows use draw.io's orthogonal routing (`edgeStyle=orthogonalEdgeStyle`), with `source` and `target` set, exit and entry pinned to the spec path, and the bend points as waypoints. They stay attached when boxes move.
+- Boundaries are dashed UserObjects with `c4Type=SystemScopeBoundary` (or `Group`). They are not containers, so moving a boundary does not move the boxes inside it.
+- `shape: db` → cylinder. Palette: house colours by default; `--drawio-palette c4` gives draw.io's C4 library colours.
+- The legend is plain text cells.
 
-The interesting modelling decision is the mock. The mock is code the team writes, but it
-plays the role of the external vendor. Two rules apply to it. It does not belong inside the
-system boundary, because the team does not own that role. And it does not belong on the main
-container diagram at all, because "how we develop" is a different scope from "what the
-system is". It gets its own small diagram.
+---
 
-**Context (level 1)** — three boxes: `staff`, `quoteApp`, `vendorApi`.
+## 7. Self-check before showing
 
-**Container (level 2)** — inside the boundary: `web` and `api`. Outside: `vendorApi` only.
-The mock is not here. Its scope is development, not the system.
+- [ ] `--check` passes with no ERROR, and every WARN has been read.
+- [ ] Title names the level and the scope. One scope, one level.
+- [ ] Names and descriptions match the model table and the other diagrams of the same system.
+- [ ] Legend explains every colour, the dashes, any highlight, and what is not shown.
+- [ ] If a browser is available: screenshot looked at.
 
-```plantuml
-@startuml commission-quote-container
-!pragma layout smetana
-!include <C4/C4_Container>
-!include _style.puml
-LAYOUT_LEFT_RIGHT()
-title Container diagram — Commission Quote App
+---
 
-Person(staff, "Lending Staff", "Generates commission quotes")
+## 8. Renderer (fallback copy: write this to `c4render.py`)
 
-System_Boundary(quoteApp, "Commission Quote App") {
-  Container(web, "Quote Web App", "React", "Loan form and quote display")
-  Container(api, "Quote BFF API", "Node.js", "Validates input, holds the api-key")
+```python
+#!/usr/bin/env python3
+"""c4render: one YAML spec -> chat SVG, standalone SVG, and draw.io XML.
+
+Usage:
+  python3 c4render.py spec.yaml --check            # validate only
+  python3 c4render.py spec.yaml --svg-chat out.svg  # SVG with chat theme classes
+  python3 c4render.py spec.yaml --svg-file out.svg  # standalone SVG with style block
+  python3 c4render.py spec.yaml --drawio out.drawio # native draw.io file
+Options can be combined. Validation always runs; errors stop the render.
+"""
+import argparse, html, math, sys
+import yaml
+
+W = 680
+CHAR_TH, CHAR_TS = 7.6, 6.5          # px per char: 14px medium, 12px regular
+IN_SCOPE = {"system", "container", "component"}
+KINDS = IN_SCOPE | {"person", "external"}
+GROUPS = {"boundary", "group"}
+
+# ---------- palette (matches the chat theme ramps) ----------
+PAL = {
+    "purple": dict(fill="#EEEDFE", stroke="#534AB7", title="#3C3489", sub="#534AB7"),
+    "teal":   dict(fill="#E1F5EE", stroke="#0F6E56", title="#085041", sub="#0F6E56"),
+    "grey":   dict(fill="#F1EFE8", stroke="#888780", title="#2C2C2A", sub="#5F5E5A"),
 }
+LINE, TEXT_SUB = "#5F5E5A", "#5F5E5A"
+CORAL = "#D85A30"
 
-System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
+def colour(el):
+    if el["kind"] == "person":
+        return "teal"
+    return "purple" if el["kind"] in IN_SCOPE else "grey"
 
-Rel(staff, web, "Submits loan details", "HTTPS")
-Rel(web, api, "POST /api/quotes", "JSON/HTTPS")
-Rel(api, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
+# ---------- load + defaults ----------
+def load(path):
+    with open(path) as f:
+        spec = yaml.safe_load(f)
+    for el in spec.get("elements", []):
+        el.setdefault("h", 76)
+    for g in spec.get("groups", []):
+        g.setdefault("label_pos", "bottom-left" if g["kind"] == "boundary" else "top-left")
+    return spec
 
-SHOW_LEGEND()
-@enduml
+def rect(o):
+    return o["x"], o["y"], o["x"] + o["w"], o["y"] + o["h"]
+
+def seg_hits_rect(p, q, r, pad=1):
+    """Axis-aligned segment p-q crosses the interior of rect r?"""
+    x0, y0, x1, y1 = r[0] + pad, r[1] + pad, r[2] - pad, r[3] - pad
+    (ax, ay), (bx, by) = p, q
+    if ax == bx:  # vertical
+        lo, hi = sorted((ay, by))
+        return x0 < ax < x1 and lo < y1 and hi > y0
+    if ay == by:  # horizontal
+        lo, hi = sorted((ax, bx))
+        return y0 < ay < y1 and lo < x1 and hi > x0
+    return False
+
+def text_box(x, y, s, anchor, size=12):
+    wdt = len(s) * (CHAR_TS if size == 12 else CHAR_TH)
+    x0 = {"start": x, "middle": x - wdt / 2, "end": x - wdt}[anchor]
+    return (x0, y - 7, x0 + wdt, y + 7)
+
+def overlap(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+# ---------- validation (the self-check, automated) ----------
+def validate(spec):
+    errs, warns = [], []
+    els = {e["id"]: e for e in spec.get("elements", [])}
+    if len(els) != len(spec.get("elements", [])):
+        errs.append("duplicate element id")
+    for e in els.values():
+        if e["kind"] not in KINDS:
+            errs.append(f"{e['id']}: unknown kind {e['kind']}")
+        for k in ("name", "type", "desc", "x", "y", "w"):
+            if k not in e:
+                errs.append(f"{e['id']}: missing {k}")
+        if e["kind"] in {"container", "component"} and ":" not in e.get("type", ""):
+            errs.append(f"{e['id']}: type must name a technology, e.g. 'Container: Node.js'")
+        need = max(len(e.get("name", "")) * CHAR_TH, len(e.get("type", "")) * CHAR_TS,
+                   len(e.get("desc", "")) * CHAR_TS) + 12
+        if need > e.get("w", 0):
+            warns.append(f"{e['id']}: text may overflow (needs ~{need:.0f}px, box {e.get('w')}px)")
+        x0, y0, x1, y1 = rect(e)
+        if x0 < 40 or x1 > 640:
+            errs.append(f"{e['id']}: outside safe area x=40..640")
+        if len(e.get("desc", "").split()) > 10:
+            errs.append(f"{e['id']}: description over 10 words")
+    ids = list(els)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            ra, rb = rect(els[a]), rect(els[b])
+            gap = (rb[0] - ra[2], ra[0] - rb[2], rb[1] - ra[3], ra[1] - rb[3])
+            if overlap(ra, rb):
+                errs.append(f"{a} overlaps {b}")
+            elif max(gap) < 12 and max(gap[:2]) < 12 and max(gap[2:]) < 12:
+                warns.append(f"{a} and {b} are closer than 12px")
+    labels = []
+    for r in spec.get("relationships", []):
+        rid = f"{r['from']}->{r['to']}"
+        for k in ("from", "to"):
+            if r[k] not in els:
+                errs.append(f"{rid}: unknown element {r[k]}")
+        if not r.get("label") or not r.get("tech"):
+            errs.append(f"{rid}: every arrow needs a label and a technology")
+        if len(r.get("label", "").split()) > 5:
+            errs.append(f"{rid}: label over 5 words")
+        pts = r.get("path", [])
+        if len(pts) < 2:
+            errs.append(f"{rid}: path needs at least 2 points")
+            continue
+        for p, q in zip(pts, pts[1:]):
+            if p[0] != q[0] and p[1] != q[1]:
+                errs.append(f"{rid}: segment {p}->{q} is diagonal; use L-bends")
+            for eid, e in els.items():
+                if eid in (r["from"], r["to"]):
+                    continue
+                if seg_hits_rect(p, q, rect(e)):
+                    errs.append(f"{rid}: crosses box {eid}")
+        for (lx, ly, anchor, s) in label_lines(r):
+            labels.append((rid, text_box(lx, ly, s, anchor)))
+    # labels vs lines: no arrow may run through any label (its own included)
+    segs = []
+    for r in spec.get("relationships", []):
+        pts = r.get("path", [])
+        segs += [(f"{r['from']}->{r['to']}", p, q) for p, q in zip(pts, pts[1:])]
+    for g in spec.get("groups", []):  # dashed boundary edges count as lines too
+        x0, y0, x1, y1 = rect(g)
+        segs += [(f"boundary {g['id']}", a, b) for a, b in
+                 (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1)))]
+    for rid, tb in labels:
+        for sid, p, q in segs:
+            if seg_hits_rect(p, q, tb, pad=-1):
+                errs.append(f"{rid}: label is crossed by {sid}")
+    # labels vs boxes and vs each other
+    boxes = [(eid, rect(e)) for eid, e in els.items()]
+    for rid, tb in labels:
+        for eid, rb in boxes:
+            if overlap(tb, rb):
+                warns.append(f"{rid}: label overlaps box {eid}")
+    for i, (ra, ta) in enumerate(labels):
+        for rb, tb in labels[i + 1:]:
+            if ra != rb and overlap(ta, tb):
+                warns.append(f"labels of {ra} and {rb} overlap")
+    return errs, warns
+
+def label_lines(r):
+    """Return [(x, y, anchor, text)] for a relationship label."""
+    x, y = r["label_at"]
+    anchor = r.get("anchor", "start")
+    if r.get("tech_below"):  # label above the line, tech below it
+        return [(x, y, anchor, r["label"]), (x, y + r.get("tech_gap", 30), anchor, f"[{r['tech']}]")]
+    if r.get("two_lines"):
+        return [(x, y, anchor, r["label"]), (x, y + 16, anchor, f"[{r['tech']}]")]
+    return [(x, y, anchor, f"{r['label']} [{r['tech']}]")]
+
+# ---------- SVG ----------
+STYLE_BLOCK = """<style>
+.t,.ts,.th{font-family:Inter,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.t{font-size:14px;fill:#2C2C2A}.th{font-size:14px;font-weight:500;fill:#2C2C2A}.ts{font-size:12px;fill:#5F5E5A}
+.box{fill:#F1EFE8;stroke:#888780}.arr{stroke:#5F5E5A;stroke-width:1.5;fill:none}
+.c-purple>rect{fill:#EEEDFE;stroke:#534AB7}.c-purple>.th{fill:#3C3489}.c-purple>.ts{fill:#534AB7}
+.c-teal>rect{fill:#E1F5EE;stroke:#0F6E56}.c-teal>.th{fill:#085041}.c-teal>.ts{fill:#0F6E56}
+.dash{stroke:#5F5E5A}
+@media (prefers-color-scheme:dark){
+.t,.th{fill:#F1EFE8}.ts{fill:#B4B2A9}.box{fill:#2C2C2A;stroke:#888780}.arr{stroke:#B4B2A9}
+.c-purple>rect{fill:#3C3489;stroke:#AFA9EC}.c-purple>.th{fill:#CECBF6}.c-purple>.ts{fill:#AFA9EC}
+.c-teal>rect{fill:#085041;stroke:#5DCAA5}.c-teal>.th{fill:#9FE1CB}.c-teal>.ts{fill:#5DCAA5}
+.dash{stroke:#B4B2A9}}
+</style>"""
+
+MARKER = ('<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" '
+          'markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" '
+          'stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" '
+          'stroke-linejoin="round"/></marker></defs>')
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+def txt(cls, x, y, s, anchor="middle"):
+    return (f'<text class="{cls}" x="{x:g}" y="{y:g}" text-anchor="{anchor}" '
+            f'dominant-baseline="central">{esc(s)}</text>')
+
+def height(spec):
+    bottoms = [e["y"] + e["h"] for e in spec["elements"]]
+    bottoms += [g["y"] + g["h"] for g in spec.get("groups", [])]
+    base = max(bottoms) + 34
+    return base + 20 * len(spec.get("legend", [])) + 14
+
+def svg(spec, mode):
+    H = height(spec)
+    d = spec["diagram"]
+    out = [f'<svg width="100%" viewBox="0 0 {W} {H}" role="img" xmlns="http://www.w3.org/2000/svg">',
+           f'<title>{esc(d["title"])}</title><desc>{esc(d.get("desc", d["title"]))}</desc>', MARKER]
+    if mode == "file":
+        out.append(STYLE_BLOCK)
+    dash_stroke = 'class="dash"' if mode == "file" else 'stroke="var(--text-secondary)"'
+    for g in spec.get("groups", []):
+        x0, y0, x1, y1 = rect(g)
+        out.append(f'<rect x="{g["x"]}" y="{g["y"]}" width="{g["w"]}" height="{g["h"]}" rx="4" '
+                   f'fill="none" {dash_stroke} stroke-width="0.5" stroke-dasharray="4 4"/>')
+        pos = g["label_pos"]
+        ly = y1 - 12 if pos.startswith("bottom") else y0 + 16
+        lx, anc = (x0 + 16, "start") if pos.endswith("left") else (x1 - 16, "end")
+        out.append(txt("ts", lx, ly, g["label"], anc))
+    for e in spec["elements"]:
+        c = colour(e)
+        cx = e["x"] + e["w"] / 2
+        rows = (20, 38, 56) if e["h"] >= 76 else (18, 35, 52)
+        head = f'<g class="c-{c}">' if c != "grey" else "<g>"
+        rcls = "" if c != "grey" else ' class="box"'
+        out.append(f'{head}<rect{rcls} x="{e["x"]}" y="{e["y"]}" width="{e["w"]}" height="{e["h"]}" '
+                   f'rx="4" stroke-width="0.5"/>'
+                   + txt("th", cx, e["y"] + rows[0], e["name"])
+                   + txt("ts", cx, e["y"] + rows[1], f'[{e["type"]}]')
+                   + txt("ts", cx, e["y"] + rows[2], e["desc"]) + "</g>")
+    for r in spec.get("relationships", []):
+        pts = r["path"]
+        hl = f' stroke="{CORAL}" stroke-width="1.5"' if r.get("highlight") else ""
+        if len(pts) == 2:
+            (a, b), (c_, d_) = pts
+            out.append(f'<line x1="{a}" y1="{b}" x2="{c_}" y2="{d_}" class="arr"{hl} marker-end="url(#arrow)"/>')
+        else:
+            dd = "M" + " L".join(f"{x} {y}" for x, y in pts)
+            out.append(f'<path d="{dd}" fill="none" class="arr"{hl} marker-end="url(#arrow)"/>')
+        for (lx, ly, anc, s) in label_lines(r):
+            out.append(txt("ts", lx, ly, s, anc))
+    ly = max([e["y"] + e["h"] for e in spec["elements"]] +
+             [g["y"] + g["h"] for g in spec.get("groups", [])]) + 34
+    for line in spec.get("legend", []):
+        out.append(txt("ts", 40, ly, line, "start"))
+        ly += 20
+    out.append("</svg>")
+    return "\n".join(out)
+
+# ---------- draw.io ----------
+def attach(e, p):
+    """Relative (0..1) point on the edge of element e nearest to point p."""
+    x0, y0, x1, y1 = rect(e)
+    px, py = min(max(p[0], x0), x1), min(max(p[1], y0), y1)
+    dists = {"l": abs(px - x0), "r": abs(px - x1), "t": abs(py - y0), "b": abs(py - y1)}
+    side = min(dists, key=dists.get)
+    if side == "l": px = x0
+    if side == "r": px = x1
+    if side == "t": py = y0
+    if side == "b": py = y1
+    return (px - x0) / e["w"], (py - y0) / e["h"]
+
+def polyline_mid(pts):
+    segs = [(p, q, math.dist(p, q)) for p, q in zip(pts, pts[1:])]
+    half = sum(s[2] for s in segs) / 2
+    for p, q, L in segs:
+        if half <= L and L > 0:
+            t = half / L
+            return p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+        half -= L
+    return pts[-1]
+
+C4_PAL = {  # draw.io's own C4 library colours (--drawio-palette c4)
+    "person": dict(fill="#083F75", stroke="#06315C", font="#ffffff"),
+    "system": dict(fill="#1061B0", stroke="#0D5091", font="#ffffff"),
+    "container": dict(fill="#23A2D9", stroke="#0E7DAD", font="#ffffff"),
+    "component": dict(fill="#63BEF2", stroke="#2086C9", font="#ffffff"),
+    "external": dict(fill="#8C8496", stroke="#736782", font="#ffffff"),
+}
+C4_TYPE = {"person": "Person", "system": "Software System", "container": "Container",
+           "component": "Component", "external": "Software System"}
+
+def c4_parts(e):
+    """Split the spec type line into draw.io's c4Type and c4Technology."""
+    t = e["type"]
+    if ":" in t:
+        kind, tech = t.split(":", 1)
+        return kind.strip(), tech.strip()
+    return t, ""
+
+def drawio(spec, palette="house"):
+    """Native draw.io C4 objects: UserObjects with c4* fields and placeholder labels."""
+    els = {e["id"]: e for e in spec["elements"]}
+    q = lambda s: html.escape(str(s), quote=True)
+    cells = ['<mxCell id="0"/>', '<mxCell id="1" parent="0"/>']
+    for g in spec.get("groups", []):
+        pos = g["label_pos"]
+        va = "bottom" if pos.startswith("bottom") else "top"
+        al = "left" if pos.endswith("left") else "right"
+        name, _, kind = g["label"].partition(" [")
+        kind = kind.rstrip("]") or "Boundary"
+        label = "<font style=\"font-size: 14px\"><b>%c4Name%</b></font><div>[%c4Application%]</div>"
+        style = (f"rounded=1;fontSize=11;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 4;arcSize=20;"
+                 f"absoluteArcSize=1;fillColor=none;strokeColor=#666666;fontColor=#333333;"
+                 f"labelBackgroundColor=none;align={al};verticalAlign={va};spacing=10;metaEdit=1;"
+                 f"rotatable=0;perimeter=rectanglePerimeter;allowArrows=0;connectable=0;expand=0;"
+                 f"recursiveResize=0;pointerEvents=0;")
+        cells.append(f'<UserObject label="{q(label)}" placeholders="1" c4Name="{q(name)}" '
+                     f'c4Type="{"SystemScopeBoundary" if g["kind"] == "boundary" else "Group"}" '
+                     f'c4Application="{q(kind)}" id="{q(g["id"])}"><mxCell style="{style}" '
+                     f'vertex="1" parent="1"><mxGeometry x="{g["x"]}" y="{g["y"]}" width="{g["w"]}" '
+                     f'height="{g["h"]}" as="geometry"/></mxCell></UserObject>')
+    for e in spec["elements"]:
+        kind, tech = c4_parts(e)
+        if palette == "c4":
+            p = C4_PAL[e["kind"]]; fill, stroke, font, sub = p["fill"], p["stroke"], p["font"], p["font"]
+        else:
+            p = PAL[colour(e)]; fill, stroke, font, sub = p["fill"], p["stroke"], p["title"], p["sub"]
+        tline = "[%c4Type%: %c4Technology%]" if tech else "[%c4Type%]"
+        label = (f"<font style=\"font-size: 14px\"><b>%c4Name%</b></font>"
+                 f"<div><font style=\"font-size: 12px\" color=\"{sub}\">{tline}</font></div>"
+                 f"<div><font style=\"font-size: 12px\" color=\"{sub}\">%c4Description%</font></div>")
+        shape = ""
+        if e.get("shape") == "db":
+            shape = "shape=cylinder3;size=12;boundedLbl=1;backgroundOutline=1;"
+        style = (f"{shape}rounded=1;arcSize=8;absoluteArcSize=1;whiteSpace=wrap;html=1;fontSize=14;"
+                 f"labelBackgroundColor=none;fillColor={fill};strokeColor={stroke};fontColor={font};"
+                 f"align=center;metaEdit=1;")
+        cells.append(f'<UserObject label="{q(label)}" placeholders="1" c4Name="{q(e["name"])}" '
+                     f'c4Type="{q(kind)}" c4Technology="{q(tech)}" c4Description="{q(e["desc"])}" '
+                     f'id="{q(e["id"])}"><mxCell style="{style}" vertex="1" parent="1">'
+                     f'<mxGeometry x="{e["x"]}" y="{e["y"]}" width="{e["w"]}" height="{e["h"]}" '
+                     f'as="geometry"/></mxCell></UserObject>')
+    for i, r in enumerate(spec.get("relationships", [])):
+        src, tgt = els[r["from"]], els[r["to"]]
+        pts = r["path"]
+        ex, ey = attach(src, pts[0])
+        nx, ny = attach(tgt, pts[-1])
+        colour_ = CORAL if r.get("highlight") else ("#828282" if palette == "c4" else LINE)
+        # place the attached label where the spec puts it: offset from the path midpoint
+        boxes = [text_box(lx, ly, s, anc) for (lx, ly, anc, s) in label_lines(r)]
+        cx = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
+        cy = (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2
+        mx, my = polyline_mid(pts)
+        align = {"start": "left", "middle": "center", "end": "right"}[r.get("anchor", "start")]
+        if r.get("two_lines") or r.get("tech_below"):
+            label = (f"<div style=\"text-align: {align}\">%c4Description%</div>"
+                     f"<div style=\"text-align: {align}\">[%c4Technology%]</div>")
+        else:
+            label = "%c4Description% [%c4Technology%]"
+        style = (f"edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;endSize=8;"
+                 f"strokeColor={colour_};strokeWidth=1.5;fontSize=12;fontColor={TEXT_SUB};"
+                 f"labelBackgroundColor=none;metaEdit=1;exitX={ex:.4f};exitY={ey:.4f};exitDx=0;exitDy=0;"
+                 f"exitPerimeter=0;entryX={nx:.4f};entryY={ny:.4f};entryDx=0;entryDy=0;entryPerimeter=0;")
+        way = "".join(f'<mxPoint x="{x}" y="{y}"/>' for x, y in pts[1:-1])
+        cells.append(f'<UserObject label="{q(label)}" placeholders="1" c4Type="Relationship" '
+                     f'c4Description="{q(r["label"])}" c4Technology="{q(r["tech"])}" id="rel{i}">'
+                     f'<mxCell style="{style}" edge="1" parent="1" source="{q(r["from"])}" '
+                     f'target="{q(r["to"])}"><mxGeometry relative="1" as="geometry">'
+                     f'<mxPoint x="{cx - mx:.0f}" y="{cy - my:.0f}" as="offset"/>'
+                     f'<Array as="points">{way}</Array></mxGeometry></mxCell></UserObject>')
+    ly = max([e["y"] + e["h"] for e in spec["elements"]] +
+             [g["y"] + g["h"] for g in spec.get("groups", [])]) + 34
+    for k, line in enumerate(spec.get("legend", [])):
+        cells.append(f'<mxCell id="legend{k}" value="{q(line)}" style="text;html=1;align=left;'
+                     f'verticalAlign=middle;fontSize=12;fontColor={TEXT_SUB};" vertex="1" parent="1">'
+                     f'<mxGeometry x="40" y="{ly - 10}" width="600" height="20" as="geometry"/></mxCell>')
+        ly += 20
+    d = spec["diagram"]
+    return ('<mxfile host="c4render"><diagram id="{0}" name="{1}"><mxGraphModel dx="0" dy="0" grid="0" '
+            'gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" '
+            'pageScale="1" pageWidth="{2}" pageHeight="{3}" math="0" shadow="0"><root>{4}</root>'
+            '</mxGraphModel></diagram></mxfile>').format(
+                q(d["id"]), q(d["title"]), W, height(spec), "".join(cells))
+
+# ---------- main ----------
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("spec")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--svg-chat")
+    ap.add_argument("--svg-file")
+    ap.add_argument("--drawio")
+    ap.add_argument("--drawio-palette", choices=["house", "c4"], default="house")
+    a = ap.parse_args()
+    spec = load(a.spec)
+    errs, warns = validate(spec)
+    for w in warns:
+        print("WARN ", w)
+    for e in errs:
+        print("ERROR", e)
+    if errs:
+        sys.exit(1)
+    print(f"OK: {len(spec['elements'])} elements, {len(spec.get('relationships', []))} relationships")
+    if a.svg_chat:
+        open(a.svg_chat, "w").write(svg(spec, "chat"))
+    if a.svg_file:
+        open(a.svg_file, "w").write(svg(spec, "file"))
+    if a.drawio:
+        open(a.drawio, "w").write(drawio(spec, a.drawio_palette))
+
+if __name__ == "__main__":
+    main()
 ```
 
-**The development view** — a second, separate diagram. It exists only to say that in
-development the vendor is replaced by a mock. Two boxes and one line, nothing else.
+---
 
-```plantuml
-@startuml commission-quote-container-dev
-!pragma layout smetana
-!include <C4/C4_Container>
-!include _style.puml
-LAYOUT_LEFT_RIGHT()
-title Container diagram — Commission Quote App, development environment
+## 9. Reference spec: notification system, container level with authorisation
 
-AddElementTag("test double", $bgColor="#f2f2f2", $fontColor="#3d3d3d", $borderColor="#8a8a8a", $borderStyle="dashed", $legendText="test double (development only)")
+```yaml
+diagram:
+  id: notification-container-authz
+  level: container
+  scope: notificationSystem
+  title: C4 container diagram for the notification system, with authorisation
+  desc: >-
+    Product services call the Notification API with an OAuth token. Support staff use the
+    admin web app, which signs them in through the identity provider and calls the API.
+    The API gets signing keys from the identity provider, asks a policy engine sidecar
+    whether each action is allowed using AuthZEN, reads and writes the Notification DB,
+    and reads contact details from the customer profile system.
 
-System_Boundary(quoteApp, "Commission Quote App") {
-  Container(api, "Quote BFF API", "Node.js", "Validates input, holds the api-key")
-}
+# kind: person | system | container | component  (in scope = purple)
+#       external  (another team's or third-party system = grey)
+elements:
+  - {id: productServices, kind: external, name: Product services, type: Software system,
+     desc: "Order, payment services", x: 40, y: 30, w: 170, h: 70}
+  - {id: identityProvider, kind: external, name: Identity provider, type: Software system,
+     desc: Issues and checks tokens, x: 255, y: 30, w: 170, h: 70}
+  - {id: supportStaff, kind: person, name: Support staff, type: Person,
+     desc: Manages templates, x: 470, y: 30, w: 170, h: 70}
+  - {id: notificationApi, kind: container, name: Notification API, type: "Container: Node.js, ECS",
+     desc: "Checks tokens, enforces", x: 40, y: 165, w: 170}
+  - {id: adminWebApp, kind: container, name: Admin web app, type: "Container: Next.js",
+     desc: "BFF, staff login", x: 470, y: 165, w: 170}
+  - {id: notificationDb, kind: container, name: Notification DB, type: "Container: PostgreSQL",
+     desc: "Status, templates tables", x: 40, y: 320, w: 170, shape: db}
+  - {id: policyEngine, kind: container, name: Policy engine, type: "Container: OPA sidecar",
+     desc: Decides allow or deny, x: 255, y: 320, w: 170}
+  - {id: customerProfile, kind: external, name: Customer profile, type: Software system,
+     desc: Contact details, x: 470, y: 470, w: 170}
 
-System_Ext(mockApi, "Mock Vendor API", "Replaces the vendor, fails randomly", $tags="test double")
+groups:
+  - {id: notificationSystem, kind: boundary, label: "Notification system [Software system]",
+     x: 20, y: 135, w: 640, h: 301, label_pos: bottom-left}
 
-Rel(api, mockApi, "Requests a quote", "JSON/HTTPS, api-key")
+# path: full route from source edge to 4px before target edge; only straight or L-shaped segments
+relationships:
+  - {from: productServices, to: notificationApi, label: Sends requests, tech: OAuth JWT,
+     path: [[125, 100], [125, 161]], label_at: [135, 110], two_lines: true}
+  - {from: supportStaff, to: adminWebApp, label: Manages templates, tech: HTTPS,
+     path: [[555, 100], [555, 161]], label_at: [545, 110], anchor: end, two_lines: true}
+  - {from: notificationApi, to: identityProvider, label: Gets keys, tech: JWKS, two_lines: true,
+     path: [[210, 190], [280, 190], [280, 104]], label_at: [290, 144]}
+  - {from: adminWebApp, to: identityProvider, label: Signs staff in, tech: OIDC, two_lines: true,
+     path: [[470, 190], [400, 190], [400, 104]], label_at: [410, 144]}
+  - {from: adminWebApp, to: notificationApi, label: Calls admin API, tech: "HTTPS, JWT",
+     path: [[470, 220], [214, 220]], label_at: [340, 206], anchor: middle}
+  - {from: notificationApi, to: notificationDb, label: "Reads, writes", tech: SQL,
+     path: [[70, 241], [70, 316]], label_at: [78, 300]}
+  - {from: notificationApi, to: policyEngine, label: "Allowed?", tech: AuthZEN,
+     path: [[170, 241], [170, 280], [340, 280], [340, 316]], label_at: [180, 266]}
+  - {from: notificationApi, to: customerProfile, label: Reads contacts, tech: HTTPS,
+     path: [[210, 235], [450, 235], [450, 508], [466, 508]], label_at: [458, 330]}
 
-SHOW_LEGEND()
-@enduml
+legend:
+  - "Purple: our containers. Grey: other systems. Teal: people. Dashed: system boundary."
+  - "PEP: Notification API. Policies come from Git via CI (PAP). The API sends known facts (PIP)."
+  - "Not shown: telemetry. Edge (load balancer, WAF) is on the deployment diagram."
+  - "Delivery path (queue, worker, webhooks) comes in step 4."
 ```
-
-**Component (level 3), scope = `api` only** — `controller`, `validator`, `vendorClient`,
-`errorMapper`. The `web` container and `vendorApi` appear as supporting elements, without
-internals.
-
-```plantuml
-@startuml commission-quote-component-api
-!pragma layout smetana
-!include <C4/C4_Component>
-!include _style.puml
-LAYOUT_LEFT_RIGHT()
-title Component diagram — Quote BFF API
-
-Container(web, "Quote Web App", "React", "Loan form and quote display")
-
-Container_Boundary(api, "Quote BFF API") {
-  Component(controller, "Quote Controller", "Express", "Handles POST /api/quotes")
-  Component(validator, "Quote Validator", "zod", "Rejects invalid loan details")
-  Component(vendorClient, "Vendor Client", "fetch", "Calls the vendor, times out, retries once")
-  Component(errorMapper, "Error Mapper", "TypeScript", "Turns failures into safe responses")
-}
-
-System_Ext(vendorApi, "Vendor Commission API", "Calculates the commission")
-
-Rel(web, controller, "POST /api/quotes", "JSON/HTTPS")
-Rel(controller, validator, "Checks loan details")
-Rel(controller, vendorClient, "Asks for a quote")
-Rel(controller, errorMapper, "Converts caught failures")
-Rel(vendorClient, vendorApi, "Requests a quote", "JSON/HTTPS, api-key")
-
-SHOW_LEGEND()
-@enduml
-```
-
-Notice two things. `web`, `api` and `vendorApi` keep the same aliases, names and
-descriptions in every diagram — that is the consistency rule in practice. And every
-description here fits in ten words or fewer — that is the density budget in practice.
-
-For the runtime flow of a quote request, and for the vendor failure path, use the
-`sequence-diagrams` skill.

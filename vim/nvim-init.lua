@@ -58,6 +58,13 @@ if vim.g.vscode then
       return "k"
     end
   end, { expr = true })
+
+  -- Same <leader>ee/ff/fg muscle memory as plain nvim's nvim-tree and
+  -- telescope below, routed to VSCode's own file tree and search
+  -- instead since those plugins are disabled here.
+  vim.keymap.set("n", "<leader>ee", function() vscode.action("workbench.view.explorer") end)
+  vim.keymap.set("n", "<leader>ff", function() vscode.action("workbench.action.quickOpen") end)
+  vim.keymap.set("n", "<leader>fg", function() vscode.action("workbench.action.findInFiles") end)
 end
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
