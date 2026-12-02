@@ -81,6 +81,8 @@ require("lazy").setup({
   {
     "nvim-tree/nvim-tree.lua",
     cond = not vim.g.vscode,
+    -- Icons need a Nerd Font in the terminal: CaskaydiaCove Nerd Font,
+    -- from the Brewfile, set as the iTerm2 profile font.
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function() require("nvim-tree").setup() end,
   },
