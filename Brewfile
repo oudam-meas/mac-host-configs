@@ -108,10 +108,9 @@ brew "yt-dlp", args: ["HEAD"]
 cask "android-platform-tools"
 # E-books management software
 cask "calibre"
+# Nerd Font (Cascadia Code + icons) from the official nerd-fonts project.
+# Used by iTerm2, VSCode and the powerlevel10k prompt. One font keeps it light.
 cask "font-caskaydia-cove-nerd-font"
-cask "font-fira-code"
-cask "font-fira-code-nerd-font"
-cask "font-roboto-mono-nerd-font"
 # Markdown editor
 cask "markedit"
 # Android file transfer
