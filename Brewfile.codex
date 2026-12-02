@@ -1,0 +1,2 @@
+# Installed by bootstrap.sh when the preferred coding assistant is "codex".
+vscode "openai.chatgpt"

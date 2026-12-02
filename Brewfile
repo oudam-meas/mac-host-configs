@@ -1,25 +1,11 @@
-tap "clojure/tools"
-tap "hashicorp/tap"
-tap "iina/mpv-iina"
-tap "kudulab/dojo-osx"
-tap "localstack/tap"
-tap "sdkman/tap"
+# Code editor. The vscode "..." lines below need it.
+cask "visual-studio-code"
 # Java build tool
 brew "ant"
-# Codec library for encoding and decoding AV1 video streams
-brew "aom"
 # Extendable version manager with support for Ruby, Node.js, Erlang & more
 brew "asdf"
-# Cryptography and SSL/TLS Toolkit
-brew "openssl@1.1"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.11"
 # Shell extension to jump to frequently used directories
 brew "autojump"
-# Simple command-line tool to read AWS CloudWatch logs
-brew "awslogs"
-# Utility for connecting securely to your Cloud SQL instances
-brew "cloud-sql-proxy"
 # Linux virtual machines
 brew "lima"
 # Container runtimes on MacOS (and Linux) with minimal setup
@@ -36,48 +22,22 @@ brew "docker"
 brew "docker-buildx"
 # Isolated development environments using Docker
 brew "docker-compose"
-# .NET Core
-brew "dotnet"
 # Disk Usage/Free Utility - a better 'df' alternative
 brew "duf"
 # Play, record, convert, and stream select audio and video codecs
 brew "ffmpeg"
-# Libraries to talk to Microsoft SQL Server and Sybase databases
-brew "freetds"
-# New file format for still image compression
-brew "jpeg-xl"
-# Library for encoding and decoding .avif files
-brew "libavif"
-# Image format providing lossless and lossy compression for web images
-brew "webp"
-# Graphics library to dynamically manipulate images
-brew "gd"
 # GitHub command-line tool
 brew "gh"
 # OCR (Optical Character Recognition) engine
 brew "tesseract"
 # Audit git repos for secrets
 brew "gitleaks"
-# Asynchronous event library
-brew "libevent"
-# Library to load and enumerate PKCS#11 modules
-brew "p11-kit"
-# Validating, recursive, caching DNS resolver
-brew "unbound"
-# GNU Transport Layer Security (TLS) Library
-brew "gnutls"
-# Assuan IPC Library
-brew "libassuan"
-# X.509 and CMS library
-brew "libksba"
 # GNU Privacy Guard (OpenPGP)
 brew "gnupg"
 # Graph visualization software from AT&T and Bell Labs
 brew "graphviz"
 # Colorize logfiles and command output
 brew "grc"
-# GNU Ubiquitous Intelligent Language for Extensions
-brew "guile"
 # User-friendly cURL replacement (command-line HTTP client)
 brew "httpie"
 # Configurable static site generator
@@ -92,16 +52,10 @@ brew "kind"
 brew "kubernetes-cli"
 # Build tool for Clojure
 brew "leiningen"
-# C library for reading, creating, and modifying zip archives
-brew "libzip"
 # Java-based project management
 brew "maven"
 # Deep clean and optimize your Mac
 brew "mole"
-# GDI+-compatible API on non-Windows operating systems
-brew "mono-libgdiplus"
-# Neo4j official Model Context Protocol server for AI tools
-brew "neo4j-mcp"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Adds an OCR text layer to scanned PDF files
@@ -132,8 +86,6 @@ brew "ripgrep"
 brew "tree-sitter-cli"
 # Utility that provides fast incremental file transfer
 brew "rsync"
-# Login and retrieve AWS temporary credentials using a SAML IDP
-brew "saml2aws"
 # Generate clients, server stubs, and docs from an OpenAPI spec
 brew "swagger-codegen"
 # Tool to generate documentation from Terraform modules
@@ -150,20 +102,12 @@ brew "vegeta"
 brew "wrk"
 # Convert XML to another format (based on XSL or other tools)
 brew "xmlto"
-# JavaScript package manager
-brew "yarn"
-# Download YouTube videos from the command-line
-brew "youtube-dl", link: false
 # Feature-rich command-line audio/video downloader
 brew "yt-dlp", args: ["HEAD"]
 # Android SDK component
 cask "android-platform-tools"
 # E-books management software
 cask "calibre"
-# Terminal-based AI coding assistant
-cask "claude-code"
-# Monitoring and security across systems, apps, and services
-cask "datadog-agent"
 cask "font-caskaydia-cove-nerd-font"
 cask "font-fira-code"
 cask "font-fira-code-nerd-font"
@@ -174,12 +118,7 @@ cask "markedit"
 cask "openmtp"
 # PDF compression tool
 cask "pdf-squeezer"
-# Archive manager for data compression and backups
-cask "rar"
-# Menu bar pomodoro timer
-cask "tomatobar"
 vscode "akamud.vscode-theme-onedark"
-vscode "anthropic.claude-code"
 vscode "bierner.markdown-mermaid"
 vscode "eamodio.gitlens"
 vscode "github.github-vscode-theme"
@@ -187,9 +126,6 @@ vscode "jebbs.plantuml"
 vscode "mechatroner.rainbow-csv"
 vscode "mermaidchart.vscode-mermaid-chart"
 vscode "ms-azuretools.vscode-containers"
-vscode "ms-dotnettools.csdevkit"
-vscode "ms-dotnettools.csharp"
-vscode "ms-dotnettools.vscode-dotnet-runtime"
 vscode "ms-python.debugpy"
 vscode "ms-python.python"
 vscode "ms-python.vscode-pylance"
@@ -199,8 +135,6 @@ vscode "ms-vscode.cpp-devtools"
 vscode "ms-vscode.cpptools"
 vscode "ms-vscode.cpptools-extension-pack"
 vscode "ms-vscode.cpptools-themes"
-vscode "neo4j-extensions.neo4j-for-vscode"
-vscode "openai.chatgpt"
 vscode "pkief.material-icon-theme"
 vscode "redhat.java"
 vscode "tal7aouy.theme"
@@ -218,7 +152,6 @@ vscode "asvetliakov.vscode-neovim"
 vscode "xadillax.viml"
 vscode "yzane.markdown-pdf"
 npm "@forge/cli"
-npm "@google/gemini-cli"
 npm "@modelcontextprotocol/inspector"
 npm "aws-cdk"
 npm "corepack"

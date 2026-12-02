@@ -53,49 +53,39 @@ alias ohmyzsh="vim ~/.oh-my-zsh"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
-export PATH="$HOME/.jenv/bin:$PATH"
-eval "$(jenv init -)"
 
-### MANAGED BY RANCHER DESKTOP START (DO NOT EDIT)
-export PATH="/Users/outdam/.rd/bin:$PATH"
-### MANAGED BY RANCHER DESKTOP END (DO NOT EDIT)export PATH="/usr/local/sbin:$PATH"
+# Add a directory to PATH only if it exists on this machine.
+path_append()  { [ -d "$1" ] && export PATH="$PATH:$1"; }
+path_prepend() { [ -d "$1" ] && export PATH="$1:$PATH"; }
+
+# Java versions
+path_prepend "$HOME/.jenv/bin"
+command -v jenv >/dev/null && eval "$(jenv init -)"
+
+path_prepend "/usr/local/sbin"
+path_prepend "$HOME/.rd/bin"                       # Rancher Desktop
+path_append  "$HOME/.dotnet/tools"                 # .NET SDK tools
+path_append  "$HOME/.lmstudio/bin"                 # LM Studio CLI
+path_prepend "$HOME/.antigravity/antigravity/bin"  # Antigravity
+path_append  "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+
+# uv / pipx installer adds ~/.local/bin through this file
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+
+# Google Cloud SDK
+[ -f "$HOME/google-cloud-sdk/path.zsh.inc" ] && . "$HOME/google-cloud-sdk/path.zsh.inc"
+[ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ] && . "$HOME/google-cloud-sdk/completion.zsh.inc"
 
 # ** ssh-agent config ** #
 zstyle :omz:plugins:ssh-agent identities id_ed25519_mstdam id_ed25519_termux #id_ed25519_project
-export PATH="$HOME/.jenv/bin:$PATH"
-eval "$(jenv init -)"
 
-# export NVM_DIR="$HOME/.nvm"
-# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-# Add .NET Core SDK tools
-export PATH="$PATH:/Users/outdam/.dotnet/tools"
+# Old aliases file, if present
+[ -f ~/.zsh/aliases ] && source ~/.zsh/aliases
 
-# aliases
-if [ -f ~/.zsh/aliases ]; then
-	source $HOME/.zsh/aliases
-fi
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/outdam/.lmstudio/bin"
-# End of LM Studio CLI section
-
-
-. "$HOME/.local/bin/env"
-
-# Added by Antigravity
-export PATH="/Users/outdam/.antigravity/antigravity/bin:$PATH"
-
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/outdam/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/outdam/google-cloud-sdk/path.zsh.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/Users/outdam/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/outdam/google-cloud-sdk/completion.zsh.inc'; fi
-
-
-# Claude
+# Truecolor for terminal UIs (coding assistants, nvim)
 export COLORTERM=truecolor
+export OREILLY_CHROME_PROFILE="Profile 1"
 
 # Secrets and per-machine overrides, kept out of version control.
+# Last, so it can override anything above.
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-export OREILLY_CHROME_PROFILE="Profile 1"
