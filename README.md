@@ -4,14 +4,22 @@ Machine-level tool configs, tracked here and symlinked into place.
 
 ## Setup on a new machine
 
-Order matters. The configs reference tools that have to exist first.
+Using a coding assistant? Ask it to read `AGENTS.md`. It covers the
+steps below and how to port instructions, skills and agents to any
+assistant (Claude Code, Gemini CLI, Antigravity, Codex, ...).
+
+By hand:
 
 ```bash
 git clone https://github.com/oudam-meas/mac-host-configs.git ~/host-configs
-~/host-configs/bootstrap.sh   # installs the tools
-~/host-configs/install.sh     # symlinks the configs
-asdf install                  # runtimes named in asdf/tool-versions
+~/host-configs/bootstrap.sh          # tools; add --work on a work machine
+~/host-configs/install.sh            # symlinks the configs
+asdf install                         # runtimes named in asdf/tool-versions
 ```
+
+Both scripts ask once which coding assistant you use, and save the
+answer in `~/.config/host-configs/assistant`. Set `ASSISTANT=claude`
+(or `gemini`, `codex`, `antigravity`, `other`) to skip the question.
 
 Both scripts are safe to re-run.
 
@@ -25,11 +33,17 @@ config silently stopped matching the machine.
 
 | Thing | How |
 |---|---|
-| 76 formulae, 13 casks, 6 taps | `brew bundle` from `Brewfile` |
+| Homebrew, if missing | official installer (asks for your password) |
+| Everyday tools and apps | `brew bundle` from `Brewfile` |
+| Assistant-specific tools | `Brewfile.<assistant>`, if that file exists |
+| Work-only tools | `Brewfile.work`, only with `--work` |
 | oh-my-zsh | curl installer |
 | powerlevel10k | git clone into `~/.oh-my-zsh/custom/themes` |
 | zsh-autosuggestions, zsh-syntax-highlighting | git clone into `~/.oh-my-zsh/custom/plugins` |
 | asdf plugins: golang, nodejs, python, ruby | `asdf plugin add` |
+
+A package that fails does not stop the run. `bootstrap.sh` lists the
+failures at the end and exits non-zero.
 
 The theme and the two zsh plugins are git clones rather than brew
 formulae, which is why a Brewfile alone is not enough to rebuild the
@@ -40,6 +54,9 @@ After installing something new, refresh the record:
 ```bash
 brew bundle dump --force --file=~/host-configs/Brewfile
 ```
+
+Then move work-only entries to `Brewfile.work`, assistant-specific ones
+to `Brewfile.<assistant>`, and drop libraries that are only dependencies.
 
 ## What is tracked
 
@@ -61,12 +78,15 @@ brew bundle dump --force --file=~/host-configs/Brewfile
 | `vscode/keybindings.json` | `~/Library/Application Support/Code/User/keybindings.json` |
 | `asdf/asdfrc` | `~/.asdfrc` |
 | `asdf/tool-versions` | `~/.tool-versions` |
-| `claude/settings.json` | `~/.claude/settings.json` |
+| `claude/settings.json` | `~/.claude/settings.json` (Claude only) |
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` |
 | `claude/toggle-auth.sh` | `~/.claude/toggle-auth.sh` |
 | `claude/agents/` | `~/.claude/agents` |
 | `claude/commands/` | `~/.claude/commands` |
 | `claude/skills/` | `~/.claude/skills` |
+
+The `claude/` rows are linked only when the assistant is `claude`. For
+other assistants, see `AGENTS.md`.
 
 Because these are symlinks, editing the live file edits the repo.
 

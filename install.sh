@@ -4,6 +4,8 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP=$(date +%Y%m%d-%H%M%S)
+source "$REPO/lib/assistant.sh"
+choose_assistant
 
 LINKS=(
   "shell/zshrc:$HOME/.zshrc"
@@ -26,7 +28,11 @@ LINKS=(
 
   "asdf/asdfrc:$HOME/.asdfrc"
   "asdf/tool-versions:$HOME/.tool-versions"
+)
 
+# Claude Code reads these files natively. Other assistants do not: their
+# agent ports the content instead (see AGENTS.md, "Other coding assistants").
+CLAUDE_LINKS=(
   "claude/settings.json:$HOME/.claude/settings.json"
   "claude/CLAUDE.md:$HOME/.claude/CLAUDE.md"
   "claude/toggle-auth.sh:$HOME/.claude/toggle-auth.sh"
@@ -52,6 +58,10 @@ link() {
   ln -s "$src" "$dest"
   echo "linked   $dest"
 }
+
+if [ "$ASSISTANT" = claude ]; then
+  LINKS+=("${CLAUDE_LINKS[@]}")
+fi
 
 missing=0
 for entry in "${LINKS[@]}"; do
@@ -91,3 +101,10 @@ fi
 
 echo
 echo "Done. Secrets go in ~/.zshrc.local and each project's .envrc."
+
+if [ "$ASSISTANT" != claude ]; then
+  echo
+  echo "Your coding assistant is '$ASSISTANT', so claude/ was not linked."
+  echo "Open $REPO in your assistant and ask it:"
+  echo "  \"Read AGENTS.md and port my instructions, skills and agents.\""
+fi

@@ -1,0 +1,4 @@
+# Installed by bootstrap.sh when the preferred coding assistant is "claude".
+# Terminal-based AI coding assistant
+cask "claude-code"
+vscode "anthropic.claude-code"

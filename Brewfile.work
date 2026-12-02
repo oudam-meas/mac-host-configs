@@ -1,0 +1,17 @@
+# Work-only tools. Installed by `bootstrap.sh --work`, on top of Brewfile.
+# Simple command-line tool to read AWS CloudWatch logs
+brew "awslogs"
+# Utility for connecting securely to your Cloud SQL instances
+brew "cloud-sql-proxy"
+# .NET Core
+brew "dotnet"
+# Neo4j official Model Context Protocol server for AI tools
+brew "neo4j-mcp"
+# Login and retrieve AWS temporary credentials using a SAML IDP
+brew "saml2aws"
+# Monitoring and security across systems, apps, and services
+cask "datadog-agent"
+vscode "ms-dotnettools.csdevkit"
+vscode "ms-dotnettools.csharp"
+vscode "ms-dotnettools.vscode-dotnet-runtime"
+vscode "neo4j-extensions.neo4j-for-vscode"
