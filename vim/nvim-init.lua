@@ -63,6 +63,8 @@ if vim.g.vscode then
   -- telescope below, routed to VSCode's own file tree and search
   -- instead since those plugins are disabled here.
   vim.keymap.set("n", "<leader>ee", function() vscode.action("workbench.view.explorer") end)
+  -- <leader>| toggles the side bar (show/hide the file tree), like :NvimTreeToggle.
+  vim.keymap.set("n", "<leader>|", function() vscode.action("workbench.action.toggleSidebarVisibility") end)
   vim.keymap.set("n", "<leader>ff", function() vscode.action("workbench.action.quickOpen") end)
   vim.keymap.set("n", "<leader>fg", function() vscode.action("workbench.action.findInFiles") end)
 end
@@ -118,6 +120,7 @@ if not vim.g.vscode then
   -- File tree and fuzzy finder, same shape as the NERDTree/telescope
   -- muscle memory in ideavimrc and VSCode.
   vim.keymap.set("n", "<leader>ee", ":NvimTreeToggle<CR>")
+  vim.keymap.set("n", "<leader>|", ":NvimTreeToggle<CR>")
   vim.keymap.set("n", "<leader>ff", ":Telescope find_files<CR>")
   vim.keymap.set("n", "<leader>fg", ":Telescope live_grep<CR>")
 end
