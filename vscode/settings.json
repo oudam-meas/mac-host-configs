@@ -1,5 +1,5 @@
 {
-    "editor.fontFamily": "'CaskaydiaCove Nerd Font Propo', 'FiraCode Nerd Font Mono'",
+    "editor.fontFamily": "'CaskaydiaCove Nerd Font Propo', monospace",
     "editor.fontSize": 15,
     "files.autoSave": "afterDelay",
     "dotnet-test-explorer.autoExpandTree": true,
