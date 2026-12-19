@@ -3,3 +3,6 @@
 claude/skills/synced/
 # Machine-only files: identity, keys config, client tools
 local/
+
+# Claude Code skill trash
+claude/skills/.trash/
