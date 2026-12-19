@@ -126,9 +126,6 @@ Procfile.local
 
 *.code-workspace
 
-# Hisg temp
-src/login/ManualNRICEntryScreen.tsx
-
 # TypeScript include config
 global.d.ts
 
