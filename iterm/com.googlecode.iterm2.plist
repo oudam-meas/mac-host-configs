@@ -514,7 +514,7 @@
 			<key>Window Type</key>
 			<integer>0</integer>
 			<key>Working Directory</key>
-			<string>/Users/outdam</string>
+			<string>/Users/oudam</string>
 		</dict>
 		<dict>
 			<key>ASCII Anti Aliased</key>
@@ -974,7 +974,7 @@
 			<key>Window Type</key>
 			<integer>0</integer>
 			<key>Working Directory</key>
-			<string>/Users/outdam/Personal</string>
+			<string>/Users/oudam/Personal</string>
 		</dict>
 	</array>
 	<key>OpenArrangementAtStartup</key>

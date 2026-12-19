@@ -32,7 +32,6 @@ alias ctags="`brew --prefix`/bin/ctags"
 alias mi="make init"
 alias mp="make plan"
 alias map="make apply"
-alias infra="cd /Users/outdam/Work/Repos/NDI/ndi-infra; git co master; git update; idea ../; tmux"
 
 alias k='kubectl'
 alias x="kubectx"
