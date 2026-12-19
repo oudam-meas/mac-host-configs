@@ -130,11 +130,11 @@ then retract.
 ## Miniatures
 
 A miniature is a small app or a concept demonstrator. Anything under
-`~/Personal/Projects/miniatures/` is one. So is a request to build a
+`~/Repos/miniatures/` is one. So is a request to build a
 quick demo, or to show a concept.
 
 Before you start one, read
-`/Users/outdam/Personal/Projects/miniatures/app-design-system/CLAUDE.md`.
+`~/Repos/miniatures/app-design-system/CLAUDE.md`.
 It is the shared house style: stack, UI, diagrams, scripts, docs, and
 how to explain a concept.
 
