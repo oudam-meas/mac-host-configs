@@ -1,0 +1,8 @@
+# Installed by bootstrap.sh when the preferred coding assistant is "antigravity".
+# agy runs plain: no personal instructions, skills or agents are ported
+# to it, and `agy plugin import claude` is never run. It loads extra
+# context only from ~/.gemini, ~/.agents and the workspace .agents/.
+# Antigravity CLI. Gives the `agy` command.
+cask "antigravity-cli"
+# Antigravity IDE (editor with the agent built in)
+cask "antigravity-ide"

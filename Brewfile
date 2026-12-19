@@ -111,6 +111,9 @@ cask "calibre"
 # Nerd Font (Cascadia Code + icons) from the official nerd-fonts project.
 # Used by iTerm2, VSCode and the powerlevel10k prompt. One font keeps it light.
 cask "font-caskaydia-cove-nerd-font"
+# Client for the Google Drive storage service.
+# Mirror mode keeps a full copy of My Drive (PARA folders) on this Mac.
+cask "google-drive"
 # Markdown editor
 cask "markedit"
 # Android file transfer
