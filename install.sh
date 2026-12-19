@@ -33,9 +33,7 @@ LINKS=(
 CLAUDE_LINKS=(
   "claude/settings.json:$HOME/.claude/settings.json"
   "claude/CLAUDE.md:$HOME/.claude/CLAUDE.md"
-  "claude/toggle-auth.sh:$HOME/.claude/toggle-auth.sh"
   "claude/agents:$HOME/.claude/agents"
-  "claude/commands:$HOME/.claude/commands"
   "claude/skills:$HOME/.claude/skills"
 )
 
@@ -127,6 +125,19 @@ elif [ -e "$SYNC_LINK" ]; then
 else
   ln -s "$SYNC_FOLDER" "$SYNC_LINK"
   echo "linked   $SYNC_LINK -> $SYNC_FOLDER"
+fi
+
+# Private skills live in local/skills/ and link into claude/skills/.
+# Their paths go in .git/info/exclude, which is never committed, so the
+# tracked .gitignore does not name them.
+if [ "$ASSISTANT" = claude ]; then
+  for dir in "$LOCAL"/skills/*/; do
+    [ -d "$dir" ] || continue
+    name="$(basename "$dir")"
+    link "local/skills/$name" "$REPO/claude/skills/$name"
+    grep -qxF "claude/skills/$name" "$REPO/.git/info/exclude" \
+      || echo "claude/skills/$name" >> "$REPO/.git/info/exclude"
+  done
 fi
 
 echo

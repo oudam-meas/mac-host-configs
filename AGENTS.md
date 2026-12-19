@@ -138,9 +138,7 @@ The source of truth lives in `claude/`, in Claude Code's format:
 | `claude/CLAUDE.md` | Global personal instructions: how the user wants the assistant to work and write |
 | `claude/skills/<name>/SKILL.md` | Skills: a frontmatter `name` and `description`, then instructions; may include `references/`, `scripts/`, `examples/` |
 | `claude/agents/*.md` | Sub-agent definitions: frontmatter (name, description, tools) and a system prompt |
-| `claude/commands/*.md` | Slash commands: a prompt run by `/<file name>` |
 | `claude/settings.json` | Claude Code settings only. Do not port. |
-| `claude/toggle-auth.sh` | Claude Code auth helper only. Do not port. |
 
 ### If the assistant is Claude Code
 
@@ -163,8 +161,7 @@ your own documentation; do not guess. As a guide:
    is no such feature, add a short index of skills (name, one-line
    description, path to `SKILL.md`) to the global instructions, so you
    can read a skill when it is relevant.
-3. **Agents and commands.** Map them to your sub-agent or custom
-   command feature if one exists. If not, list them in the index from
+3. **Agents.** Map them to your sub-agent feature if one exists. If not, list them in the index from
    step 2 as prompts the user can ask for by name.
 4. **Write it down.** Put any conversion script or new config files in
    this repo (for example `gemini/` next to `claude/`), add the links to

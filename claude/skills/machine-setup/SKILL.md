@@ -1,56 +1,9 @@
 ---
 name: machine-setup
-description: Reference for configuring Claude Code on this machine — auth modes (work API key vs personal Claude.ai), toggle script, apiKeyHelper, direnv/CLAUDE_KEY pattern, global gitignore, and skills structure. Use when setting up a new machine, debugging auth, or wiring up a new project.
+description: Reference for configuring Claude Code on this machine — global settings, global gitignore, and skills structure. Use when setting up a new machine or wiring up a new project.
 ---
 
 # Machine setup — Claude Code configuration
-
-## Auth modes
-
-Claude Code supports two auth methods. Toggle between them with `~/.claude/toggle-auth.sh`.
-
-| Mode | When to use | How it works |
-|---|---|---|
-| **Work** | Company projects using the API | `apiKeyHelper` fetches key via direnv / `$CLAUDE_KEY` |
-| **Personal** | Own projects on Claude.ai subscription | No `apiKeyHelper`; Claude uses stored OAuth token |
-
-Check current mode:
-```bash
-claude auth status
-```
-
-Switch mode — run inside Claude Code:
-```
-/toggle-auth
-```
-Or directly from the terminal:
-```bash
-~/.claude/toggle-auth.sh
-```
-
-If switching to personal for the first time on a new machine:
-```bash
-claude auth login   # browser OAuth flow
-~/.claude/toggle-auth.sh  # remove apiKeyHelper
-```
-
-## apiKeyHelper
-
-Defined in `~/.claude/settings.json`:
-```json
-"apiKeyHelper": "direnv allow . & echo $CLAUDE_KEY"
-```
-
-When present, Claude Code runs this command to obtain the API key instead of reading `ANTHROPIC_API_KEY` directly. The command:
-1. Runs `direnv allow .` to load the project's `.envrc`
-2. Echoes `$CLAUDE_KEY`, which direnv exports from the project's `.envrc`
-
-**To set up a work project:** add to the project's `.envrc`:
-```bash
-export CLAUDE_KEY=sk-ant-api03-...
-```
-
-Then `direnv allow .` (the `apiKeyHelper` does this automatically on each invocation).
 
 ## Global settings — `~/.claude/settings.json`
 
@@ -65,9 +18,8 @@ A symlink to `~/host-configs/claude/settings.json`. Current contents:
 }
 ```
 
-`apiKeyHelper` is added by `toggle-auth.sh` in work mode and absent in
-personal mode. Because the file is a symlink into host-configs, toggling
-shows up as an uncommitted change there.
+Because the file is a symlink into host-configs, a change made in the
+app shows up as an uncommitted change there.
 
 ## Global gitignore — `~/.gitignore_global`
 
@@ -86,7 +38,7 @@ Pattern for any private skill or local-only config: `**/.claude/skills/<skill-na
 These are **not** CLI slash commands — typing `/machine-setup` in the terminal gives "Unknown command". Instead, mention the skill by name in conversation:
 
 > "Use pood-design to review this class."
-> "Check machine-setup — how do I toggle auth?"
+> "Check machine-setup — where do skills live?"
 
 Claude reads the relevant SKILL.md and applies it.
 
@@ -124,8 +76,7 @@ Host-level skills live in `~/host-configs/claude/skills`, symlinked to `~/.claud
 
 - [ ] Install Claude Code: `brew install --cask claude-code`
 - [ ] `git clone <host-configs> ~/host-configs && ~/host-configs/install.sh`
-      — this symlinks settings.json, CLAUDE.md, toggle-auth.sh, agents,
-      commands, skills and the global gitignore into place
-- [ ] `claude auth login` (personal OAuth)
+      — this symlinks settings.json, CLAUDE.md, agents, skills and
+      the global gitignore into place
+- [ ] `claude auth login`
 - [ ] Install direnv: `brew install direnv` and hook into shell (`.zshrc`: `eval "$(direnv hook zsh)"`)
-- [ ] For work projects: add `export CLAUDE_KEY=<key>` to each project's `.envrc`

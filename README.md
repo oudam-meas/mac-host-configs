@@ -78,9 +78,7 @@ to `Brewfile.<assistant>`, and drop libraries that are only dependencies.
 | `asdf/tool-versions` | `~/.tool-versions` |
 | `claude/settings.json` | `~/.claude/settings.json` (Claude only) |
 | `claude/CLAUDE.md` | `~/.claude/CLAUDE.md` |
-| `claude/toggle-auth.sh` | `~/.claude/toggle-auth.sh` |
 | `claude/agents/` | `~/.claude/agents` |
-| `claude/commands/` | `~/.claude/commands` |
 | `claude/skills/` | `~/.claude/skills` |
 
 The `claude/` rows are linked only when the assistant is `claude`. For
@@ -157,6 +155,7 @@ the tracked files. It lives in `local/`, which is gitignored.
 | `local/gitconfig-<profile>` | One extra git identity (email, SSH key) | linked to `~/.gitconfig-<profile>` |
 | `local/Brewfile` | Tools only this machine needs | `bootstrap.sh` |
 | `local/host.env` | Optional synced-folder link (`SYNC_FOLDER`, `SYNC_LINK`) | `install.sh` |
+| `local/skills/<name>/` | A private Claude Code skill | linked into `claude/skills/` |
 
 On a new machine, ask your coding assistant to run the setup in
 `AGENTS.md`. It asks a few questions and writes these files. Or copy
@@ -170,15 +169,14 @@ want it on the next machine.
 | File | Holds | Kept where |
 |---|---|---|
 | `~/.zshrc.local` | `FOLIO_TOKEN` | home only, mode 600, sourced by `shell/zshrc` |
-| `~/.envrc` | `CLAUDE_KEY`, `LOCALSTACK_API_KEY` | home only |
+| `~/.envrc` | `LOCALSTACK_API_KEY` | home only |
 | `~/.npmrc` | npm registry auth token | home only |
 
 `install.sh` creates an empty `~/.zshrc.local` if none exists.
 
 ## Claude Code settings
 
-Two things write to `~/.claude/settings.json`: the Claude Code app, when
-you change theme or model, and `claude/toggle-auth.sh`, when you switch
-auth mode. Those writes go through the symlink into this repo, so
+The Claude Code app writes to `~/.claude/settings.json` when you change
+theme or model. Those writes go through the symlink into this repo, so
 `git status` will show the file as modified. Commit the change or run
 `git checkout claude/settings.json` to drop it.
