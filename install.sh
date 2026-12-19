@@ -14,8 +14,6 @@ LINKS=(
   "shell/p10k.zsh:$HOME/.p10k.zsh"
 
   "git/gitconfig:$HOME/.gitconfig"
-  "git/gitconfig-personal:$HOME/.gitconfig-personal"
-  "git/gitconfig-work:$HOME/.gitconfig-work"
   "git/gitignore_global:$HOME/.gitignore_global"
 
   "vim/init.vim:$HOME/.vimrc"
@@ -97,6 +95,38 @@ if [ ! -f "$HOME/.zshrc.local" ]; then
   echo '# Machine-local secrets and overrides. Not version controlled.' > "$HOME/.zshrc.local"
   chmod 600 "$HOME/.zshrc.local"
   echo "created  $HOME/.zshrc.local"
+fi
+
+# Machine-only files live in local/ (gitignored). See local.example/ and
+# AGENTS.md. Link whatever exists; nothing here is required.
+LOCAL="$REPO/local"
+if [ -f "$LOCAL/gitconfig" ]; then
+  link "local/gitconfig" "$HOME/.gitconfig.local"
+else
+  echo "warning  no local/gitconfig: git has no user.name/email on this machine."
+  echo "         Ask your coding assistant to run the setup in AGENTS.md,"
+  echo "         or copy local.example/gitconfig to local/gitconfig and edit it."
+fi
+for f in "$LOCAL"/gitconfig-*; do
+  [ -e "$f" ] || continue
+  name="$(basename "$f")"
+  link "local/$name" "$HOME/.$name"
+done
+
+# Optional short link to a synced folder, set in local/host.env.
+SYNC_FOLDER="" SYNC_LINK=""
+[ -f "$LOCAL/host.env" ] && source "$LOCAL/host.env"
+if [ -z "$SYNC_FOLDER" ] || [ -z "$SYNC_LINK" ]; then
+  : # not configured
+elif [ "$(readlink "$SYNC_LINK" 2>/dev/null)" = "$SYNC_FOLDER" ]; then
+  echo "ok       $SYNC_LINK"
+elif [ ! -d "$SYNC_FOLDER" ]; then
+  echo "skipped  $SYNC_LINK: $SYNC_FOLDER does not exist yet, re-run once it syncs"
+elif [ -e "$SYNC_LINK" ]; then
+  echo "skipped  $SYNC_LINK already exists and is not the sync link"
+else
+  ln -s "$SYNC_FOLDER" "$SYNC_LINK"
+  echo "linked   $SYNC_LINK -> $SYNC_FOLDER"
 fi
 
 echo

@@ -1,0 +1,15 @@
+# Copy to local/gitconfig. install.sh links it to ~/.gitconfig.local.
+# Main identity: used everywhere unless a folder rule below overrides it.
+[user]
+  name = <Your Name>
+  email = <main email>
+
+# Main git auth. Pick one:
+#   SSH:   an entry in ~/.ssh/config (e.g. Host github.com) or the line below.
+#   HTTPS: the gh credential helper in git/gitconfig already handles it.
+# [core]
+#   sshCommand = ssh -i ~/.ssh/<main key> -o IdentitiesOnly=yes
+
+# One block per extra profile. Repos under the folder use that profile.
+# [includeIf "gitdir:~/<profile folder>/"]
+#   path = ~/.gitconfig-<profile>

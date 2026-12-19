@@ -1,0 +1,5 @@
+# Copy to local/gitconfig-<profile>. install.sh links it to ~/.gitconfig-<profile>.
+[user]
+  email = <profile email>
+[core]
+  sshCommand = ssh -F /dev/null -i ~/.ssh/<profile key> -o IdentitiesOnly=yes

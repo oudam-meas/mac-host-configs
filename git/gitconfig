@@ -1,20 +1,7 @@
-[user]
-  name = Oudam Meas
-	email = mstdam@gmail.com
-
-[includeIf "gitdir:~/Thoughtworks/"]
-  path = ~/.gitconfig-work
-[includeIf "gitdir:~/Desktop/Projects/Work/"]
-  path = ~/.gitconfig-work
-
-[includeIf "gitdir:~/Personal/"]
-  path = ~/.gitconfig-personal
-
-[includeIf "gitdir:~/Desktop/Projects/Personal/"]
-  path = ~/Desktop/Projects/Personal/.gitconfig
-
-[includeIf "gitdir:~/Desktop/Projects/Work/Qantas/"]
-  path = ~/Desktop/Projects/Work/Qantas/.gitconfig
+# Shared git settings. Identity and per-folder profiles live in
+# ~/.gitconfig.local (machine-only, not tracked). See local.example/.
+[include]
+  path = ~/.gitconfig.local
 
 [color]
   status = auto
@@ -90,9 +77,6 @@
   ll = log --oneline --graph --abbrev-commit -25
   adog = log --all --decorate --oneline --graph
   patch = !git --no-pager diff --no-color
-  switch2personal = !git config --global user.email "mstdam@gmail.com"
-  switch2work = !git config --global user.email "outdam.meas@thoughtworks.com"
-  switch2work2 = !git config --global user.email "oudam.meas@thoughtworks.com"
   showname = "!git show --name-only -r"
 
 [filter "lfs"]

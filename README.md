@@ -12,7 +12,7 @@ By hand:
 
 ```bash
 git clone https://github.com/oudam-meas/mac-host-configs.git ~/host-configs
-~/host-configs/bootstrap.sh          # tools; add --work on a work machine
+~/host-configs/bootstrap.sh          # tools
 ~/host-configs/install.sh            # symlinks the configs
 asdf install                         # runtimes named in asdf/tool-versions
 ```
@@ -36,7 +36,7 @@ config silently stopped matching the machine.
 | Homebrew, if missing | official installer (asks for your password) |
 | Everyday tools and apps | `brew bundle` from `Brewfile` |
 | Assistant-specific tools | `Brewfile.<assistant>`, if that file exists |
-| Work-only tools | `Brewfile.work`, only with `--work` |
+| Machine-only tools | `local/Brewfile`, if that file exists |
 | oh-my-zsh | curl installer |
 | powerlevel10k | git clone into `~/.oh-my-zsh/custom/themes` |
 | zsh-autosuggestions, zsh-syntax-highlighting | git clone into `~/.oh-my-zsh/custom/plugins` |
@@ -55,7 +55,7 @@ After installing something new, refresh the record:
 brew bundle dump --force --file=~/host-configs/Brewfile
 ```
 
-Then move work-only entries to `Brewfile.work`, assistant-specific ones
+Then move machine-only entries to `local/Brewfile`, assistant-specific ones
 to `Brewfile.<assistant>`, and drop libraries that are only dependencies.
 
 ## What is tracked
@@ -67,8 +67,6 @@ to `Brewfile.<assistant>`, and drop libraries that are only dependencies.
 | `shell/aliases.zsh` | `~/.aliases.zsh` |
 | `shell/p10k.zsh` | `~/.p10k.zsh` |
 | `git/gitconfig` | `~/.gitconfig` |
-| `git/gitconfig-personal` | `~/.gitconfig-personal` |
-| `git/gitconfig-work` | `~/.gitconfig-work` |
 | `git/gitignore_global` | `~/.gitignore_global` |
 | `vim/init.vim` | `~/.vimrc` |
 | `vim/nvim-init.lua` | `~/.config/nvim/init.lua` |
@@ -146,6 +144,26 @@ it at the whole `iterm/` folder instead (`PrefsCustomFolder`,
 To also write back to that file automatically, check "Save changes to
 folder when iTerm2 quits" once in Preferences > General > Preferences.
 That's a GUI-only setting; `install.sh` can't set it for you.
+
+## Machine-only files (`local/`)
+
+Anything tied to one machine, person, employer or client stays out of
+the tracked files. It lives in `local/`, which is gitignored.
+`local.example/` holds a template for each file.
+
+| File | Holds | Used by |
+|---|---|---|
+| `local/gitconfig` | Git name, main email, main auth, `includeIf` folder rules | linked to `~/.gitconfig.local` |
+| `local/gitconfig-<profile>` | One extra git identity (email, SSH key) | linked to `~/.gitconfig-<profile>` |
+| `local/Brewfile` | Tools only this machine needs | `bootstrap.sh` |
+| `local/host.env` | Optional synced-folder link (`SYNC_FOLDER`, `SYNC_LINK`) | `install.sh` |
+
+On a new machine, ask your coding assistant to run the setup in
+`AGENTS.md`. It asks a few questions and writes these files. Or copy
+the templates and edit them by hand.
+
+`local/` is not backed up by git. Keep a copy somewhere private if you
+want it on the next machine.
 
 ## Secrets stay out
 

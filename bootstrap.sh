@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Installs the tools the configs expect. Run once, before install.sh.
 #
-#   ./bootstrap.sh           personal machine
-#   ./bootstrap.sh --work    also installs Brewfile.work
+#   ./bootstrap.sh    installs Brewfile, Brewfile.<assistant>, and local/Brewfile if present
 #
 # Set ASSISTANT=claude|gemini|codex|antigravity|other to skip the question.
 set -euo pipefail
@@ -10,12 +9,8 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$REPO/lib/assistant.sh"
 
-WORK=no
 for arg in "$@"; do
-  case "$arg" in
-    --work) WORK=yes ;;
-    *) echo "Unknown option: $arg" >&2; exit 1 ;;
-  esac
+  echo "Unknown option: $arg (machine-only tools go in local/Brewfile)" >&2; exit 1
 done
 
 FAILED=()
@@ -39,7 +34,7 @@ bundle() {
 
 bundle Brewfile
 bundle "Brewfile.$ASSISTANT"
-[ "$WORK" = yes ] && bundle Brewfile.work
+bundle local/Brewfile     # machine-only tools, gitignored
 
 echo "==> oh-my-zsh"
 if [ ! -d "$HOME/.oh-my-zsh" ]; then

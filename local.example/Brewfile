@@ -1,0 +1,4 @@
+# Copy to local/Brewfile. bootstrap.sh installs it on top of Brewfile.
+# Put tools only this machine needs here (a client's or employer's tools).
+# brew "example-cli"
+# cask "example-app"

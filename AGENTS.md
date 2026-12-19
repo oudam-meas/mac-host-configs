@@ -2,51 +2,134 @@
 
 This file is for any coding assistant (Claude Code, Gemini CLI,
 Antigravity, Codex, or another). It says how to set up a new Mac from
-this repo, and how to port the personal instructions, skills and agents
-to the assistant the user prefers. `CLAUDE.md` and `GEMINI.md` point
-here, so every assistant reads the same guide.
+this repo, and how to port personal instructions, skills and agents to
+the assistant the user prefers. `CLAUDE.md` and `GEMINI.md` point here,
+so every assistant reads the same guide.
 
-The user is a non-native English speaker. Use short, plain sentences.
+Use short, plain sentences with the user.
 
-## 1. Before you start
+The tracked files are generic. Anything tied to one machine, person,
+employer or client goes in `local/` (gitignored). Your job is to fill
+`local/` by asking the user just enough questions.
 
-1. Confirm this is the right machine. Work laptops may be managed by the
-   company: check `profiles status -type enrollment`. If it is managed,
-   ask before installing anything.
-2. Ask which coding assistant the user prefers on this machine:
-   `claude`, `gemini`, `codex`, `antigravity` or `other`.
-   Pass it to the scripts as `ASSISTANT=<name>`. The scripts save it in
-   `~/.config/host-configs/assistant`.
-3. Ask if this is a work machine. If yes, add `--work` to bootstrap.
-4. Steps that need the user's Mac password (Homebrew install) must run
-   in a terminal the user can see. Give them the exact command to paste
-   into the Terminal app. Never type the password for them.
+## 1. Detect first
 
-## 2. Setup steps
+Run read-only checks before you ask anything. Change nothing yet.
 
-Order matters. The configs reference tools that must exist first.
+| Check | How |
+|---|---|
+| Managed machine | `profiles status -type enrollment` |
+| Saved assistant | `cat ~/.config/host-configs/assistant` |
+| Installed assistants | `command -v claude gemini codex agy` |
+| Git identity | `git config --global user.name`, `git config --global user.email` |
+| SSH config | Does `~/.ssh/config` exist? List its `Host` lines. |
+| SSH keys | `ls ~/.ssh` — file **names** only |
+| GitHub CLI | `gh auth status` |
+| Existing local files | `ls local/` |
+| Synced folders | `~/My Drive`, `~/Dropbox`, `~/Library/Mobile Documents` |
 
-```bash
-git clone https://github.com/oudam-meas/mac-host-configs.git ~/host-configs
-ASSISTANT=<name> ~/host-configs/bootstrap.sh [--work]   # tools
-ASSISTANT=<name> ~/host-configs/install.sh              # symlinks
-asdf install                                            # runtimes (slow)
-```
+Never open, print or copy a private key. Reading `*.pub` is fine.
 
-- `bootstrap.sh` installs Homebrew if missing, then `Brewfile`,
-  `Brewfile.<assistant>` and (with `--work`) `Brewfile.work`. A failed
-  package does not stop the run: failures are listed at the end and the
-  script exits non-zero. Report them to the user; do not silently edit
-  the Brewfile.
-- `install.sh` backs up any existing file as `<name>.backup-<stamp>`
-  before it links. If a source is missing it links nothing.
-- Both scripts are safe to re-run.
+Show the user a short summary of what you found.
 
-Check the result: open a new shell (`zsh -i -c 'echo ok'`) and report
-any warnings. A warning about `~/.ssh` means the user still has to copy
-their SSH keys.
+## 2. Ask just enough
 
-## 3. Personal instructions, skills and agents
+Ask only what detection did not answer. Ask at most 3 questions at a
+time. Give each question a default from what you found, so the user can
+answer "yes". Skip a question when `local/` already answers it.
+
+**Core questions**
+
+1. **Coding assistant.** "Which coding assistant do you use on this
+   machine? I found: `<list>`." Choices: `claude`, `gemini`, `codex`,
+   `antigravity`, `other`.
+2. **Main git identity.** "What name and email should your commits use
+   by default?"
+3. **Main git auth.**
+   - If `~/.ssh/config` exists: "Do you have an SSH config ready for
+     your main git profile? I found these hosts: `<list>`. Which one?"
+   - If not: "How do you sign in to git? SSH key (which one?), HTTPS
+     with `gh`, or not set up yet?"
+4. **Extra git profiles.** "Do you use other git identities, for
+   example for an employer or a client?" If yes, for each one ask:
+   a short profile name, the email, the SSH key or host, and the
+   folder(s) its repos live in.
+
+**Only if relevant**
+
+5. **Managed machine.** Only if detection says it is managed: "This
+   Mac is managed by an organisation. May I install tools on it?"
+6. **Machine-only tools.** "Are there tools only this machine needs?"
+   (Default: none.) These go in `local/Brewfile`.
+7. **Synced folder link.** Only if a synced folder was found: "Do you
+   want a short link to `<folder>`, for example `~/Personal`?"
+   (Default: no.)
+
+Stop when you have enough. Write anything still open at the end of your
+summary to the user.
+
+## 3. Write `local/`, then install
+
+1. Fill the templates from `local.example/` into `local/`:
+
+   | Answer | File |
+   |---|---|
+   | Main identity, main auth, folder rules | `local/gitconfig` |
+   | Each extra profile | `local/gitconfig-<profile>` |
+   | Machine-only tools | `local/Brewfile` |
+   | Synced folder link | `local/host.env` |
+
+2. Show the user every file you will write. Wait for a clear yes.
+3. Steps that need the Mac password (Homebrew install) must run in a
+   terminal the user can see. Give them the exact command to paste into
+   the Terminal app. Never type the password for them.
+4. Run, in this order:
+
+   ```bash
+   git clone https://github.com/oudam-meas/mac-host-configs.git ~/host-configs
+   ASSISTANT=<name> ~/host-configs/bootstrap.sh   # tools
+   ASSISTANT=<name> ~/host-configs/install.sh     # symlinks, incl. local/
+   asdf install                                   # runtimes (slow)
+   ```
+
+   - `bootstrap.sh` installs Homebrew if missing, then `Brewfile`,
+     `Brewfile.<assistant>` and `local/Brewfile`. A failed package does
+     not stop the run. Report failures; do not silently edit a Brewfile.
+   - `install.sh` backs up any existing file as `<name>.backup-<stamp>`
+     before it links. If a tracked source is missing it links nothing.
+   - Both scripts are safe to re-run.
+
+Do not create, move or copy SSH keys. If a key the user named is
+missing, tell them to copy it to `~/.ssh/` themselves.
+
+## 4. Verify
+
+Report the result of each check:
+
+- `zsh -i -c 'echo ok'` prints `ok` with no warnings.
+- `git config user.email` shows the main email in a normal folder.
+- In one repo folder per extra profile, `git config user.email` shows
+  that profile's email.
+- Main auth works: `ssh -T git@<host>` or `gh auth status`.
+
+If a check fails, explain the likely cause and ask before fixing it.
+
+## Extending this setup
+
+To cover a new area (for example cloud CLIs or a container runtime),
+add it in the same shape:
+
+1. **Detect** — a read-only check in section 1.
+2. **Ask** — one question in section 2, under "Only if relevant", with
+   a default and a condition for when to ask it.
+3. **Store** — machine-only answers go in a new `local/` file, with a
+   template in `local.example/`. Generic config goes in the tracked
+   files.
+4. **Apply** — have `install.sh` or `bootstrap.sh` read the new file
+   if it exists. Never make it required.
+5. **Verify** — one check in section 4.
+
+## 5. Personal instructions, skills and agents
 
 The source of truth lives in `claude/`, in Claude Code's format:
 
@@ -89,12 +172,12 @@ your own documentation; do not guess. As a guide:
    section. Then the next machine needs no porting.
 5. Show the user the list of what you ported, what you skipped, and why.
 
-## 4. After installing something new
+## 6. After installing something new
 
 ```bash
 brew bundle dump --force --file=~/host-configs/Brewfile
 ```
 
-Then move work-only tools into `Brewfile.work` and assistant-specific
+Then move machine-only tools into `local/Brewfile` and assistant-specific
 tools into `Brewfile.<assistant>`, and remove libraries that are only
 dependencies of other formulae.

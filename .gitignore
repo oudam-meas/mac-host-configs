@@ -1,3 +1,5 @@
 .DS_Store
 *.backup-*
 claude/skills/synced/
+# Machine-only files: identity, keys config, client tools
+local/

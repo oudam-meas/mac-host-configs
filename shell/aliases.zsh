@@ -82,17 +82,10 @@ alias aws_config_profile="acp"
 alias aws_get_profile="agp"
 alias aws_get_profiles="aws_profiles"
 
-# Project
-## login to ndi ami
-# /usr/local/bin/..
-alias login_oea_aws="aws_authenticate_mfa.sh"
-alias idea_ndi="idea /Users/outdam/Work/Repos/NDI/"
-
 # Python
 alias pytest="python -m pytest"
 
-# Switch git useremail
-alias git_set_user_outdam="git config --global user.name 'Outdam Meas' && git config --global user.email 'mstdam@gmail.com'"
-alias git_set_user_outdam_tw="git config --global user.name 'Outdam Meas' && git config --global user.email 'outdam.meas@thoughtworks.com'"
 
 alias ep10k="vim ~/.p10k.zsh"
+
+# Machine-only aliases go in ~/.zshrc.local, not here.
