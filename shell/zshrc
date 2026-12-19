@@ -69,6 +69,8 @@ path_append  "$HOME/.lmstudio/bin"                 # LM Studio CLI
 path_prepend "$HOME/.antigravity/antigravity/bin"  # Antigravity
 path_append  "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
 
+# User CLIs (Antigravity agy, uv, pipx) install into ~/.local/bin
+path_prepend "$HOME/.local/bin"
 # uv / pipx installer adds ~/.local/bin through this file
 [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
